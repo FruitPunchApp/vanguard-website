@@ -5,12 +5,12 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XYVJ3RYYLT');</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wheel Configurator | See Vanguard Wheels on Your VW or Audi | Vanguard Wheel Co.</title>
-  <meta name="description" content="Pick your Volkswagen or Audi, upload a side photo, and see BRD, SC1, Torquent or Taza forged wheels on your own car before you order." />
+  <title>Wheel Configurator | See Vanguard Wheels on Your Car | Vanguard Wheel Co.</title>
+  <meta name="description" content="Pick your car, upload a side photo, and see BRD, SC1, Torquent or Taza forged wheels on your own car before you order." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://www.vanguardwheelco.com/configurator" />
   <meta property="og:title" content="Wheel Configurator | Vanguard Wheel Co." />
-  <meta property="og:description" content="See Vanguard forged wheels on your own Volkswagen." />
+  <meta property="og:description" content="See Vanguard forged wheels on your own car." />
   <meta property="og:image" content="https://vanguardwheelco.com/images/Torquent.webp" />
   <meta property="og:url" content="https://www.vanguardwheelco.com/configurator" />
   <meta property="og:type" content="website" />
@@ -74,6 +74,9 @@
     select { appearance: none; -webkit-appearance: none; background: var(--navy-dk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23e8631a'/%3E%3C/svg%3E") no-repeat right 0.9rem center; color: var(--cream); border: 1px solid rgba(240,232,208,0.15); padding: 0.75rem 2.2rem 0.75rem 0.9rem; font-family: 'Barlow', sans-serif; font-size: 0.95rem; border-radius: 0; cursor: pointer; }
     select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
     select:disabled { opacity: 0.4; cursor: not-allowed; }
+    .field input[type=text] { background: var(--navy-dk); color: var(--cream); border: 1px solid rgba(240,232,208,0.15); padding: 0.75rem 0.9rem; font-family: 'Barlow', sans-serif; font-size: 0.95rem; border-radius: 0; }
+    .field input[type=text]::placeholder { color: rgba(240,232,208,0.3); }
+    .field[hidden] { display: none; }
     .make-fixed { background: var(--navy-dk); border: 1px solid rgba(240,232,208,0.08); padding: 0.75rem 0.9rem; font-size: 0.95rem; color: rgba(240,232,208,0.7); }
     .fit-card { background: var(--navy-dk); border-left: 3px solid var(--orange); padding: 1rem 1.1rem; font-size: 0.85rem; line-height: 1.6; display: none; }
     .fit-card.show { display: block; }
@@ -226,7 +229,7 @@
   <section class="cfg-intro">
     <p class="section-label">Wheel Configurator</p>
     <h1 class="cfg-title">See it on<br><em>your</em> car.</h1>
-    <p class="cfg-lede">Pick your Volkswagen or Audi, add a side-on photo of it, and drop BRD, SC1, Torquent or Taza into the arches. Drag the wheels to line them up, then save the picture or send it over with your quote request.</p>
+    <p class="cfg-lede">Pick your car, add a side-on photo of it, and drop BRD, SC1, Torquent or Taza into the arches. Drag the wheels to line them up, then save the picture or send it over with your quote request.</p>
   </section>
 
   <main class="cfg">
@@ -236,16 +239,25 @@
         <div class="step-num">01</div>
         <h2>Your Vehicle</h2>
         <div class="field">
-          <label for="make">Make</label>
-          <select id="make"><option value="Volkswagen">Volkswagen</option><option value="Audi">Audi</option></select>
-        </div>
-        <div class="field">
           <label for="year">Year</label>
           <select id="year"><option value="">Select year</option></select>
         </div>
-        <div class="field">
+        <div class="field" id="makeField">
+          <label for="make">Make</label>
+          <select id="make" disabled><option value="">Select make</option></select>
+        </div>
+        <div class="field" id="modelField">
           <label for="model">Model</label>
           <select id="model" disabled><option value="">Select model</option></select>
+        </div>
+        <!-- typed in when the car is older than our list, or isn't in it -->
+        <div class="field" id="makeTxtField" hidden>
+          <label for="makeTxt">Make</label>
+          <input type="text" id="makeTxt" maxlength="40" placeholder="e.g. Porsche" autocomplete="off">
+        </div>
+        <div class="field" id="modelTxtField" hidden>
+          <label for="modelTxt">Model</label>
+          <input type="text" id="modelTxt" maxlength="60" placeholder="e.g. 911 SC" autocomplete="off">
         </div>
         <div class="fit-card" id="fitCard" aria-live="polite"></div>
       </section>
@@ -577,41 +589,88 @@
     const canvas = $('stage'), ctx = canvas.getContext('2d');
     const wheelImgs = {};
 
-    /* ---------- Step 1: vehicle ---------- */
-    const makeSel = $('make');
-    state.make = makeSel.value;
-    function fillYears() {
-      const keep = yearSel.value;
-      yearSel.length = 1;
-      const list = VEHICLES.filter(v => v.make === state.make);
-      const minY = Math.min(...list.map(v => v.from));
-      for (let y = THIS_YEAR; y >= minY; y--) {
-        if (list.some(v => y >= v.from && y <= (v.to || THIS_YEAR))) yearSel.add(new Option(y, y));
+    /* ---------- Step 1: vehicle ----------
+       Year → Make → Model. VEHICLES above (VW / Audi) carries fitment.
+       Every other car comes from cars.json: { makes: { Make: { Model: "1981-1990,1993-2027" } } },
+       built from NHTSA's vehicle list (cars only, 1981 on). Years before LIST_FROM, or a car
+       that isn't listed, are typed in by hand. */
+    const LIST_FROM = 1981, OLDEST = 1970, OTHER = '__other';
+    const makeSel = $('make'), makeTxt = $('makeTxt'), modelTxt = $('modelTxt');
+    let CARS = {};                                     // filled from cars.json
+    const inRanges = (r, y) => r.split(',').some(p => { const [a, b] = p.split('-').map(Number); return y >= a && y <= (b || a); });
+    const curatedFor = (make, y) => VEHICLES.filter(v => v.make === make && y >= v.from && y <= (v.to || THIS_YEAR));
+    // A listed model is already covered when a VW/Audi entry names it, e.g. "Jetta / GLI" covers Jetta and GLI.
+    const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    // NHTSA's "Golf GTI" / "Jetta GLI" count as GTI / GLI.
+    const covers = (list, model) => { const n = norm(model), alt = n.replace(/^(golf|jetta)(?=.)/, '');
+      return list.some(v => v.model.split('/').some(p => norm(p) === n || norm(p) === alt)); };
+    function show(id, on) { $(id).hidden = !on; }
+
+    for (let y = THIS_YEAR; y >= OLDEST; y--) yearSel.add(new Option(y, y));
+    function fillMakes() {
+      const keep = makeSel.value, y = +state.year;
+      makeSel.length = 1;
+      if (y >= LIST_FROM) {
+        const makes = new Set(Object.keys(CARS).filter(m => Object.values(CARS[m]).some(r => inRanges(r, y))));
+        VEHICLES.forEach(v => { if (y >= v.from && y <= (v.to || THIS_YEAR)) makes.add(v.make); });
+        [...makes].sort((a, b) => a.localeCompare(b)).forEach(m => makeSel.add(new Option(m, m)));
       }
-      yearSel.value = [...yearSel.options].some(o => o.value === keep) ? keep : '';
-      yearSel.dispatchEvent(new Event('change'));
+      makeSel.add(new Option('Not listed / other make', OTHER));
+      makeSel.disabled = !y;
+      makeSel.value = [...makeSel.options].some(o => o.value === keep) ? keep : '';
     }
-    makeSel.addEventListener('change', () => { state.make = makeSel.value; fillYears(); });
-    yearSel.addEventListener('change', () => {
-      state.year = yearSel.value; state.vehicle = null;
+    function fillModels() {
+      const keep = modelSel.value, y = +state.year, make = makeSel.value;
       modelSel.length = 1;
-      const list = VEHICLES.filter(v => v.make === state.make && state.year && +state.year >= v.from && +state.year <= (v.to || THIS_YEAR));
-      list.forEach(v => modelSel.add(new Option(v.model + ' (' + v.gen + ')', VEHICLES.indexOf(v))));
-      modelSel.disabled = !list.length;
-      if (list.length === 1) { modelSel.value = VEHICLES.indexOf(list[0]); }
-      onModel();
-    });
-    modelSel.addEventListener('change', onModel);
+      if (make && make !== OTHER) {
+        const cur = curatedFor(make, y);
+        const opts = cur.map(v => [v.model + ' (' + v.gen + ')', 'c' + VEHICLES.indexOf(v)])
+          .concat(Object.entries(CARS[make] || {}).filter(([m, r]) => inRanges(r, y) && !covers(cur, m)).map(([m]) => [m, 'g' + m]));
+        opts.sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' })).forEach(([t, v]) => modelSel.add(new Option(t, v)));
+        modelSel.add(new Option('Not listed / other model', OTHER));
+      }
+      modelSel.disabled = !make || make === OTHER;
+      modelSel.value = [...modelSel.options].some(o => o.value === keep) ? keep : '';
+    }
+    // Which inputs show: dropdowns for listed cars, text boxes for older or unlisted ones.
+    function layout() {
+      const y = +state.year, old = y && y < LIST_FROM, otherMake = makeSel.value === OTHER, otherModel = modelSel.value === OTHER;
+      show('makeField', !old); show('modelField', !old && !otherMake);
+      show('makeTxtField', old || otherMake); show('modelTxtField', old || otherMake || otherModel);
+    }
+    function pickVehicle() {
+      const y = +state.year, old = y && y < LIST_FROM, m = makeSel.value, md = modelSel.value;
+      if (!y) return null;
+      if (old || m === OTHER || md === OTHER) {
+        const make = (old || m === OTHER) ? makeTxt.value.trim() : m, model = modelTxt.value.trim();
+        return make || model ? { make: make || 'Other', model, typed: true } : null;
+      }
+      if (md.startsWith('c')) return VEHICLES[+md.slice(1)];
+      if (md.startsWith('g')) return { make: m, model: md.slice(1) };
+      return null;
+    }
+    function refresh() { layout(); onModel(); }
+    yearSel.addEventListener('change', () => { state.year = yearSel.value; fillMakes(); fillModels(); refresh(); });
+    makeSel.addEventListener('change', () => { fillModels(); refresh(); });
+    modelSel.addEventListener('change', refresh);
+    makeTxt.addEventListener('input', onModel); modelTxt.addEventListener('input', onModel);
+    fetch((location.protocol === 'file:' ? '' : '/configurator/') + 'cars.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.makes) { CARS = d.makes; if (state.year) { fillMakes(); fillModels(); refresh(); } } })
+      .catch(() => {});                               // without the list, VW/Audi and typed-in cars still work
+
+    const shortMake = m => m === 'Volkswagen' ? 'VW' : m;
     function onModel() {
-      state.vehicle = modelSel.value === '' ? null : VEHICLES[+modelSel.value];
+      state.vehicle = pickVehicle();
       const v = state.vehicle;
       if (!v) { fitCard.classList.remove('show'); fitCard.innerHTML = ''; updateSummary(); return; }
+      const known = !!v.bolt;
       fitCard.innerHTML =
-        '<div class="gen">' + state.year + ' ' + (v.make === 'Volkswagen' ? 'VW' : esc(v.make)) + ' ' + esc(v.model) + '</div>' +
-        '<div class="fit-row"><span>Platform</span><span>' + esc(v.gen) + '</span></div>' +
-        '<div class="fit-row"><span>Bolt pattern</span><span>' + esc(v.bolt) + '</span></div>' +
-        '<div class="fit-row"><span>Hub bore</span><span>' + esc(v.bore) + '</span></div>' +
-        '<p class="fit-note">' + (v.note ? esc(v.note) + ' ' : '') + 'Typical factory specs. We confirm size, offset and fitment with you before anything is made.</p>';
+        '<div class="gen">' + esc(state.year + ' ' + shortMake(v.make) + ' ' + v.model) + '</div>' +
+        (v.gen ? '<div class="fit-row"><span>Platform</span><span>' + esc(v.gen) + '</span></div>' : '') +
+        '<div class="fit-row"><span>Bolt pattern</span><span>' + (known ? esc(v.bolt) : 'We confirm with you') + '</span></div>' +
+        '<div class="fit-row"><span>Hub bore</span><span>' + (known ? esc(v.bore) : 'We confirm with you') + '</span></div>' +
+        '<p class="fit-note">' + (v.note ? esc(v.note) + ' ' : '') + (known ? 'Typical factory specs. ' : '') + 'We confirm size, offset and fitment with you before anything is made.</p>';
       fitCard.classList.add('show');
       updateSummary();
     }
@@ -1084,12 +1143,12 @@
     /* ---------- Summary, quote, download ---------- */
     function updateSummary() {
       const w = WHEELS.find(x => x.id === state.wheel), v = state.vehicle;
-      $('sum1').textContent = w.id + (v ? ' on ' + state.year + ' ' + (v.make === 'Audi' ? 'Audi ' : '') + v.model : '');
-      $('sum2').textContent = v ? v.gen + '  ·  ' + v.bolt + '  ·  from ' + w.price + ' / wheel' : 'From ' + w.price + ' / wheel  ·  choose your vehicle for fitment';
+      $('sum1').textContent = w.id + (v ? ' on ' + state.year + ' ' + (v.make === 'Volkswagen' ? '' : v.make + ' ') + v.model : '');
+      $('sum2').textContent = v ? (v.bolt ? v.gen + '  ·  ' + v.bolt : 'Fitment confirmed with your quote') + '  ·  from ' + w.price + ' / wheel' : 'From ' + w.price + ' / wheel  ·  choose your vehicle for fitment';
       const q = new URLSearchParams({ wheel: w.id });
       if (v) {
-        q.set('year', state.year); q.set('make', v.make); q.set('model', v.model + ' (' + v.gen + ')');
-        q.set('bolt', v.bolt); q.set('bore', v.bore);
+        q.set('year', state.year); q.set('make', v.make); q.set('model', v.gen ? v.model + ' (' + v.gen + ')' : v.model);
+        if (v.bolt) { q.set('bolt', v.bolt); q.set('bore', v.bore); }
       }
       q.set('src', 'configurator');
       $('quote').href = '/quote/?' + q.toString();
@@ -1097,7 +1156,7 @@
     $('download').addEventListener('click', () => {
       if (!state.photo) return;
       draw(true);
-      const name = 'vanguard-' + state.wheel.toLowerCase() + (state.vehicle ? '-' + state.year + '-' + state.vehicle.make.toLowerCase() + '-' + state.vehicle.model.toLowerCase().replace(/[^a-z0-9]+/g, '-') : '') + '.jpg';
+      const name = 'vanguard-' + state.wheel.toLowerCase() + (state.vehicle ? ('-' + state.year + '-' + state.vehicle.make + '-' + state.vehicle.model).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '') : '') + '.jpg';
       canvas.toBlob(blob => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = name;
@@ -1113,7 +1172,6 @@
     const pre = new URLSearchParams(location.search).get('wheel');
     const match = pre && WHEELS.find(w => w.id.toLowerCase() === pre.toLowerCase());
     if (match) grid.querySelector('[data-id="' + match.id + '"]').click();
-    fillYears();
     update3dUI();
     updateSummary();
     window.addEventListener('resize', () => draw());
