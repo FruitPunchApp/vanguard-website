@@ -291,7 +291,8 @@
     });
     if (params.get('src') === 'configurator') {
       const notes = document.getElementById('notes');
-      if (notes && !notes.value) notes.value = 'Came from the online wheel configurator. ';
+      const finish = (params.get('finish') || '').slice(0, 80);   // e.g. "Wheel color: Bronze"
+      if (notes && !notes.value) notes.value = 'Came from the online wheel configurator. ' + (finish ? finish + '. ' : '');
     }
   </script>
 </body>
