@@ -9,6 +9,7 @@
 /taza           /PDC/index.html     200
 /studio/cc1     /PCC/index.html     200
 /studio         /studio/index.html  200
+/configurator   /configurator/index.html  200
 
 # Blog
 /blog           /blog/index.html    200

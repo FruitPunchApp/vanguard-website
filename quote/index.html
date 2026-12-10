@@ -281,6 +281,18 @@
       const match = Array.from(select.options).find(o => o.value.toLowerCase() === wheelParam.toLowerCase());
       if (match) select.value = match.value;
     }
+
+    // Prefill vehicle + fitment when coming from the wheel configurator,
+    // e.g. /quote/?wheel=SC1&year=2013&make=Volkswagen&model=GTI&bolt=5x112&bore=57.1+mm
+    const prefill = { year: 'vehicle_year', make: 'vehicle_make', model: 'vehicle_model', bolt: 'bolt_pattern', bore: 'hub_bore' };
+    Object.entries(prefill).forEach(([key, id]) => {
+      const v = params.get(key), el = document.getElementById(id);
+      if (v && el && !el.value) el.value = v.slice(0, 120);
+    });
+    if (params.get('src') === 'configurator') {
+      const notes = document.getElementById('notes');
+      if (notes && !notes.value) notes.value = 'Came from the online wheel configurator. ';
+    }
   </script>
 </body>
 </html>
