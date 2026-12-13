@@ -69,21 +69,8 @@
     .cfg-panel { background: var(--navy); border-right: 1px solid rgba(240,232,208,0.08); padding: 2rem 1.75rem 3rem; display: flex; flex-direction: column; gap: 2.25rem; }
     .step-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; color: var(--orange); font-size: 0.8rem; letter-spacing: 0.2em; }
     .step h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; line-height: 1; margin: 0.2rem 0 1rem; color: var(--cream); }
-    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
-    .field label, .ctl label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.5); }
-    select { appearance: none; -webkit-appearance: none; background: var(--navy-dk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23e8631a'/%3E%3C/svg%3E") no-repeat right 0.9rem center; color: var(--cream); border: 1px solid rgba(240,232,208,0.15); padding: 0.75rem 2.2rem 0.75rem 0.9rem; font-family: 'Barlow', sans-serif; font-size: 0.95rem; border-radius: 0; cursor: pointer; }
-    select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-    select:disabled { opacity: 0.4; cursor: not-allowed; }
-    .field input[type=text] { background: var(--navy-dk); color: var(--cream); border: 1px solid rgba(240,232,208,0.15); padding: 0.75rem 0.9rem; font-family: 'Barlow', sans-serif; font-size: 0.95rem; border-radius: 0; }
-    .field input[type=text]::placeholder { color: rgba(240,232,208,0.3); }
-    .field[hidden] { display: none; }
-    .make-fixed { background: var(--navy-dk); border: 1px solid rgba(240,232,208,0.08); padding: 0.75rem 0.9rem; font-size: 0.95rem; color: rgba(240,232,208,0.7); }
-    .fit-card { background: var(--navy-dk); border-left: 3px solid var(--orange); padding: 1rem 1.1rem; font-size: 0.85rem; line-height: 1.6; display: none; }
-    .fit-card.show { display: block; }
-    .fit-card .gen { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 1.15rem; color: var(--cream); }
-    .fit-row { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(240,232,208,0.1); padding: 0.3rem 0; font-family: 'Courier Prime', monospace; font-size: 0.75rem; }
-    .fit-row span:first-child { color: rgba(240,232,208,0.45); text-transform: uppercase; letter-spacing: 0.1em; }
-    .fit-note { margin-top: 0.6rem; font-size: 0.75rem; color: rgba(240,232,208,0.5); font-weight: 300; }
+    .ctl label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.5); }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
     .upload { display: block; border: 1.5px dashed rgba(232,99,26,0.55); padding: 1.4rem 1rem; text-align: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
     .upload:hover, .upload.drag { background: rgba(232,99,26,0.08); border-color: var(--orange); }
@@ -136,7 +123,10 @@
     /* STAGE */
     .cfg-stage { background: var(--navy-dk); display: flex; flex-direction: column; min-width: 0; position: sticky; top: 56px; height: calc(100vh - 56px); align-self: start; }
     .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1.25rem 2rem; position: relative; min-height: 0; }
-    canvas#stage { max-width: 100%; max-height: 100%; display: none; touch-action: none; box-shadow: 0 20px 60px rgba(0,0,0,0.45); cursor: grab; }
+    canvas#stage { max-width: 100%; max-height: 100%; display: none; touch-action: pan-y; box-shadow: 0 20px 60px rgba(0,0,0,0.45); cursor: grab; outline: none; }
+    /* no blue selection highlight, magnifier or image menu when pressing and holding on the photo */
+    canvas#stage:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .stage-wrap, .stage-wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     canvas#stage.show { display: block; }
     canvas#stage.dragging { cursor: grabbing; }
     .empty { text-align: center; max-width: 440px; }
@@ -359,6 +349,8 @@
 (function () {
   const WORK = 480;
   const SQUASH = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52];
+  const COS_OK = 0.8;
+  const TAN10 = [1, 2, 3, 4, 5, 6, 7, 8].map(i => Math.tan(i * Math.PI / 18));                       // an edge must point within ~37° of the radius to count
   let P = null;
 
   function prepare(source) {
@@ -368,11 +360,11 @@
     const cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(source, 0, 0, W, H);
     const px = cx.getImageData(0, 0, W, H).data;
+    c.width = c.height = 0;                 // free the working canvas now (iPhone Safari is slow to)
     let g = new Float32Array(W * H);
     for (let i = 0; i < W * H; i++) g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
     g = blur(blur(g, W, H), W, H);
-    const mag = new Float32Array(W * H), ex = [], ey = [], nx = [], ny = [], em = [];
-    const gx = new Float32Array(W * H), gy = new Float32Array(W * H);
+    const mag = new Float32Array(W * H), gx = new Float32Array(W * H), gy = new Float32Array(W * H);
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       const i = y * W + x;
       const a = g[i - W - 1], b = g[i - W], d = g[i - W + 1], e = g[i - 1], f = g[i + 1], h = g[i + W - 1], k = g[i + W], l = g[i + W + 1];
@@ -381,34 +373,54 @@
     }
     const sample = Array.from(mag.filter((v, i) => i % 5 === 0)).sort((a, b) => a - b);
     const thr = Math.max(8, sample[Math.floor(sample.length * 0.86)] || 0);
+    let n = 0;
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (mag[y * W + x] > thr) n++;
+    const ex = new Float64Array(n), ey = new Float64Array(n), nx = new Float64Array(n), ny = new Float64Array(n), em = new Float64Array(n);
+    n = 0;
     for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
       const i = y * W + x;
-      if (mag[i] > thr) { ex.push(x); ey.push(y); nx.push(gx[i] / mag[i]); ny.push(gy[i] / mag[i]); em.push(mag[i]); }
+      if (mag[i] > thr) { ex[n] = x; ey[n] = y; nx[n] = gx[i] / mag[i]; ny[n] = gy[i] / mag[i]; em[n] = mag[i]; n++; }
     }
-    const ems = em.slice().sort((a, b) => a - b);
-    P = { source, W, H, ex, ey, nx, ny, em, strong: ems[Math.floor(ems.length * 0.9)] || 1 };
+    const ems = Array.from(em).sort((a, b) => a - b);
+    const strong = ems[Math.floor(ems.length * 0.9)] || 1;
+    const st = new Float64Array(n);
+    for (let i = 0; i < n; i++) st[i] = Math.min(1, em[i] / strong);
+    P = { source, W, H, n, ex, ey, nx, ny, st };
     return P;
   }
 
   // For one centre and width ratio, measure every radius at once: for each radius, which of 36 angular
   // slices of the outline have an edge pointing along the radius. A full outline beats a short strong arc.
-  function profile(cx0, cy0, k, near, rMin, rMax) {
-    const nR = rMax - rMin + 1, bins = new Float32Array(nR * 36);
-    for (const n of near) {
-      const x = (P.ex[n] - cx0) / k, y = P.ey[n] - cy0, d = Math.hypot(x, y);
-      if (d < rMin - 1.5 || d > rMax * 1.04 + 1.5) continue;
-      const mx = P.nx[n] * k, my = P.ny[n], ml = Math.hypot(mx, my);
-      if (Math.abs((mx * x + my * y) / (ml * d)) < 0.8) continue;
-      const a = Math.floor(((Math.atan2(y, x) + Math.PI) / (2 * Math.PI)) * 36) % 36;
+  // `E` holds the edges that can matter for this width ratio, with their normals already squashed.
+  const bins = new Float32Array(400 * 36);
+  function profile(cx0, cy0, k, E, rMin, rMax, cov) {
+    const nR = rMax - rMin + 1;
+    bins.fill(0, 0, nR * 36);
+    const lo = rMin - 1.5, hi = rMax * 1.04 + 1.5, lo2 = lo > 0 ? lo * lo : 0, hi2 = hi * hi;
+    const { m, x0, y0, ux, uy, st } = E, inv = 1 / k;
+    for (let j = 0; j < m; j++) {
+      const x = (x0[j] - cx0) * inv, y = y0[j] - cy0, d2 = x * x + y * y;
+      if (d2 < lo2 || d2 > hi2) continue;
+      const d = Math.sqrt(d2), dot = ux[j] * x + uy[j] * y;
+      if ((dot < 0 ? -dot : dot) < COS_OK * d) continue;
+      // which of 36 slices around the centre (same as floor((atan2(y, x) + π) / 2π · 36), without atan2)
+      let u = -x, v = -y, q;
+      if (v >= 0 && u > 0) q = 0; else if (u <= 0 && v > 0) { q = 1; const t = u; u = v; v = -t; } else if (u < 0 && v <= 0) { q = 2; u = -u; v = -v; } else { q = 3; const t = u; u = -v; v = t; }
+      let c = 0; while (c < 8 && v >= u * TAN10[c]) c++;
+      const a = (q * 9 + c) % 36;
       // tolerance grows with size: big close-up rims are egg-shaped from perspective, not perfect ovals
-      const tol = Math.max(1.6, d * 0.03);
-      const st = Math.min(1, P.em[n] / P.strong);
-      for (let r = Math.ceil(d - tol); r <= Math.floor(d + tol); r++) if (r >= rMin && r <= rMax) { const j = (r - rMin) * 36 + a; if (st > bins[j]) bins[j] = st; }
+      const tol = Math.max(1.6, d * 0.03), s = st[j];
+      let r0 = Math.ceil(d - tol), r1 = Math.floor(d + tol);
+      if (r0 < rMin) r0 = rMin; if (r1 > rMax) r1 = rMax;
+      for (let r = r0; r <= r1; r++) { const q = (r - rMin) * 36 + a; if (s > bins[q]) bins[q] = s; }
     }
-    const cov = new Float32Array(nR);
     // half: how much of the outline has an edge at all; half: how strong those edges are
     // (the rim-to-tyre boundary is strong and continuous; tyre lettering and reflections are weak and patchy)
-    for (let r = 0; r < nR; r++) { let c = 0, st = 0; for (let a = 0; a < 36; a++) { const v = bins[r * 36 + a]; if (v > 0) c++; st += v; } cov[r] = 0.5 * c / 36 + 0.5 * st / 36; }
+    for (let r = 0; r < nR; r++) {
+      let c = 0, sum = 0; const b = r * 36;
+      for (let a = 0; a < 36; a++) { const v = bins[b + a]; if (v > 0) { c++; sum += v; } }
+      cov[r] = 0.5 * c / 36 + 0.5 * sum / 36;
+    }
     return cov;
   }
 
@@ -420,42 +432,89 @@
     const win = Math.round(W * 0.045);
     const rRef = W * 0.065;                 // how far the true centre may be from the tap
     // edges close enough to matter
-    const near = [];
-    for (let n = 0; n < P.ex.length; n++) if (Math.abs(P.ex[n] - X) < rMax + win && Math.abs(P.ey[n] - Y) < rMax + win) near.push(n);
-    if (near.length < 30) return null;
+    const nearAll = [];
+    for (let n = 0; n < P.n; n++) if (Math.abs(P.ex[n] - X) < rMax + win && Math.abs(P.ey[n] - Y) < rMax + win) nearAll.push(n);
+    if (nearAll.length < 30) return null;
+    const near = Int32Array.from(nearAll), N = near.length;
+    const S = 2 * win + 1, acc = new Float32Array(S * S), cov = new Float32Array(rMax - rMin + 1);
+    const cosOk = Math.acos(COS_OK);
+    // Score one candidate centre for one width ratio (all radii); keeps the overall best.
     let best = null;
-    for (const k of SQUASH) {
-      // vote for centres near the tap
-      const S = 2 * win + 1, acc = new Float32Array(S * S);
-      for (const n of near) {
+    const tried = new Set();
+    function score(ki, gxi, gyi, E) {
+      const key = ki * 100000 + (gyi + win) * S + (gxi + win);
+      if (tried.has(key)) return -Infinity;
+      tried.add(key);
+      const k = SQUASH[ki], cx0 = X + gxi, cy0 = Y + gyi;
+      profile(cx0, cy0, k, E, rMin, rMax, cov);
+      const dist = Math.hypot(cx0 - X, cy0 - Y) / win;
+      let top = -Infinity;
+      for (let r = rMin; r <= rMax; r++) {
+        const sc = cov[r - rMin];
+        if (sc < 0.45) continue;
+        const sizePen = hintSize ? Math.abs(Math.log(r / (hintSize * W / 200))) * 0.25 : 0;
+        // prefer: full outlines, close to the tap, the larger of near-equal outlines (the wheel, not the
+        // centre cap), and straight-on unless a turned fit is clearly better
+        // size prior: wheels in a car photo are rarely smaller than ~7% of its width across
+        // very large outlines (over ~30% of the photo's width across) need to earn it: close-ups yes, stray arcs no
+        const bigPen = Math.max(0, r / W - 0.15) * 1.2;
+        const total = sc - 0.15 * dist - sizePen + 0.35 * Math.min(1, r / rRef) - 0.1 * (1 - k) - bigPen;
+        if (total > top) top = total;
+        if (!best || total > best.total) best = { total, sc, x: cx0, y: cy0, k, r };
+      }
+      return top;
+    }
+    const step = Math.max(2, Math.round(win / 5));
+    const Es = [], seeds = [], keep = new Int32Array(N);
+    for (let ki = 0; ki < SQUASH.length; ki++) {
+      const k = SQUASH[ki];
+      // edges that can matter for some centre in the window: right distance and roughly facing the tap
+      const Ek = { m: 0, x0: new Float64Array(N), y0: new Float64Array(N), ux: new Float64Array(N), uy: new Float64Array(N), st: new Float64Array(N) };
+      const shift = Math.hypot(win / k, win) + 1, lo = rMin - 1.5 - shift, hi = rMax * 1.04 + 1.5 + shift;
+      let m = 0;
+      for (let q = 0; q < N; q++) {
+        const n = near[q], x = (P.ex[n] - X) / k, y = P.ey[n] - Y, d = Math.hypot(x, y);
+        if (d < lo || d > hi) continue;
+        const mx = P.nx[n] * k, my = P.ny[n], ml = Math.hypot(mx, my), ux = mx / ml, uy = my / ml;
+        if (d > shift + 1) {
+          // the radius direction can only swing by asin(shift / d) between centres in the window
+          const c = Math.abs(ux * x + uy * y) / d, ang = Math.acos(Math.min(1, c));
+          if (ang > cosOk + Math.asin(Math.min(1, shift / d)) + 0.02) continue;
+        }
+        Ek.x0[m] = P.ex[n]; Ek.y0[m] = P.ey[n]; Ek.ux[m] = ux; Ek.uy[m] = uy; Ek.st[m] = P.st[n]; keep[m] = n; m++;
+      }
+      Ek.m = m; Es.push(Ek);
+      // vote for centres near the tap: each edge votes along its normal, but only radii that land in the window
+      acc.fill(0);
+      for (let q = 0; q < Ek.m; q++) {
+        const n = keep[q];
         let dx = P.nx[n] * k, dy = P.ny[n]; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
-        for (const s of [-1, 1]) for (let r = rMin; r <= rMax; r++) {
-          const ux = Math.round((P.ex[n] / k + s * r * dx) * k) - X + win, uy = Math.round(P.ey[n] + s * r * dy) - Y + win;
-          if (ux >= 0 && uy >= 0 && ux < S && uy < S) acc[uy * S + ux] += 1;
+        const ex = P.ex[n], exk = ex / k, ey = P.ey[n];
+        for (let s = -1; s <= 1; s += 2) {
+          // radii where the vote point is (roughly) inside the window; the exact test below decides
+          let r0 = rMin, r1 = rMax;
+          const bx = s * dx * k, by = s * dy;
+          if (Math.abs(bx) < 1e-6) { if (Math.abs(ex - X) > win + 1) continue; }
+          else { let p = (X - win - 1 - ex) / bx, t = (X + win + 1 - ex) / bx; if (p > t) { const z = p; p = t; t = z; } if (Math.ceil(p) > r0) r0 = Math.ceil(p); if (Math.floor(t) < r1) r1 = Math.floor(t); }
+          if (Math.abs(by) < 1e-6) { if (Math.abs(ey - Y) > win + 1) continue; }
+          else { let p = (Y - win - 1 - ey) / by, t = (Y + win + 1 - ey) / by; if (p > t) { const z = p; p = t; t = z; } if (Math.ceil(p) > r0) r0 = Math.ceil(p); if (Math.floor(t) < r1) r1 = Math.floor(t); }
+          for (let r = r0; r <= r1; r++) {
+            const ux = Math.round((exk + s * r * dx) * k) - X + win, uy = Math.round(ey + s * r * dy) - Y + win;
+            if (ux >= 0 && uy >= 0 && ux < S && uy < S) acc[uy * S + ux] += 1;
+          }
         }
       }
-      // try the strongest few centres in the window
-      const idx = Array.from(acc.keys()).sort((a, b) => acc[b] - acc[a]).slice(0, 12).filter(id => acc[id] >= 3);
-      // plus a grid of positions around the tap, so a centre the first-pass votes missed still gets tried
-      const step = Math.max(2, Math.round(win / 5));
-      for (let gy = -win; gy <= win; gy += step) for (let gx = -win; gx <= win; gx += step) idx.push((gy + win) * S + (gx + win));
-      for (const id of idx) {
-        const cx0 = X - win + (id % S), cy0 = Y - win + Math.floor(id / S);
-        const cov = profile(cx0, cy0, k, near, rMin, rMax);
-        for (let r = rMin; r <= rMax; r++) {
-          const sc = cov[r - rMin];
-          if (sc < 0.45) continue;
-          const dist = Math.hypot(cx0 - X, cy0 - Y) / win;
-          const sizePen = hintSize ? Math.abs(Math.log(r / (hintSize * W / 200))) * 0.25 : 0;
-          // prefer: full outlines, close to the tap, the larger of near-equal outlines (the wheel, not the
-          // centre cap), and straight-on unless a turned fit is clearly better
-          // size prior: wheels in a car photo are rarely smaller than ~7% of its width across
-          // very large outlines (over ~30% of the photo's width across) need to earn it: close-ups yes, stray arcs no
-          const bigPen = Math.max(0, r / W - 0.15) * 1.2;
-          const total = sc - 0.15 * dist - sizePen + 0.35 * Math.min(1, r / rRef) - 0.1 * (1 - k) - bigPen;
-          if (!best || total > best.total) best = { total, sc, x: cx0, y: cy0, k, r };
-        }
-      }
+      // coarse pass: the strongest few voted centres plus every other point of the search grid
+      const peaks = Array.from(acc.keys()).sort((p, q) => acc[q] - acc[p]).slice(0, 12).filter(id => acc[id] >= 3);
+      for (const id of peaks) seeds.push([score(ki, (id % S) - win, Math.floor(id / S) - win, Ek), ki, (id % S) - win, Math.floor(id / S) - win]);
+      for (let gy = -win; gy <= win; gy += 2 * step) for (let gx = -win; gx <= win; gx += 2 * step) seeds.push([score(ki, gx, gy, Ek), ki, gx, gy]);
+    }
+    // fine pass: the full search grid (and the neighbouring width ratios) around the best few coarse results
+    seeds.sort((p, q) => q[0] - p[0]);
+    for (const [, ki, cx, cy] of seeds.slice(0, 4)) {
+      for (let kj = Math.max(0, ki - 1); kj <= Math.min(SQUASH.length - 1, ki + 1); kj++)
+        for (let gy = -win; gy <= win; gy += step) for (let gx = -win; gx <= win; gx += step)
+          if (Math.abs(gx - cx) <= 2 * step && Math.abs(gy - cy) <= 2 * step) score(kj, gx, gy, Es[kj]);
     }
     if (!best) return null;
     return {
@@ -509,7 +568,7 @@
       wheels: [ { x: .22, y: .7, size: 17, angle: 0, tilt: 0, spin: 0 }, { x: .78, y: .7, size: 17, angle: 0, tilt: 0, spin: 0 } ],
       active: 0, link: true, shade: 100,   // original wheel always fully hidden
       placing: null, tapped: [],
-      lens: 'far'                         // 'far' = whole-car photo, 'close' = close-up of one wheel (wide-angle perspective)          // tap-to-place: customer taps each wheel centre in turn
+      lens: 'far'                         // 'far' = whole-car photo, 'close' = close-up of one wheel (wide-angle perspective)
     };
     // While the customer is dragging or moving a slider, hide the selection marks so the wheel's edge stays visible.
     let adjustTimer = 0; state.adjusting = false;
@@ -521,7 +580,7 @@
     /* ---------- Wheels ---------- */
     const grid = $('wheelGrid');
     WHEELS.forEach(w => {
-      const im = new Image(); im.src = w.img; im.onload = draw; wheelImgs[w.id] = im;
+      const im = new Image(); im.onload = () => draw(); im.src = w.img; wheelImgs[w.id] = im;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'wheel-opt'; b.dataset.id = w.id;
       b.setAttribute('aria-pressed', w.id === state.wheel);
@@ -564,7 +623,7 @@
       lab.appendChild(inp); box.appendChild(lab);
     }
     // The chosen colour applied to a picture: the mask pictures mark which parts take it.
-    const tintCache = new Map();
+    const tintCache = new Map(), scratchA = document.createElement('canvas'), scratchB = document.createElement('canvas');
     function tinted(pre, def) {
       const c = def.tint && state.colors[def.id];
       if (!c || !c.hex) return pre.im;
@@ -573,28 +632,27 @@
       if (!haveMask && def.tint.untilMask !== 'whole') return pre.im;
       const key = frameUrl(pre.k) + '|' + c.hex + '|' + (haveMask ? 'm' : 'w');
       let out = tintCache.get(key);
-      if (out) return out;
+      if (out) { tintCache.delete(key); tintCache.set(key, out); return out; }   // most recently used last
       const n = pre.im.naturalWidth || pre.im.width, hex = c.hex.replace('#', '');
       const m = [0, 2, 4].map(i => Math.min(2, parseInt(hex.slice(i, i + 2), 16) / def.tint.ref)), boost = Math.max(...m) > 1;
-      const mk = () => { const cv = document.createElement('canvas'); cv.width = cv.height = n; return cv; };
-      const t = mk(), y = t.getContext('2d');
+      const t = scratchA; t.width = t.height = n; const y = t.getContext('2d');
       y.drawImage(pre.im, 0, 0, n, n);
       y.globalCompositeOperation = 'multiply';
       y.fillStyle = 'rgb(' + m.map(v => Math.round(255 * v * (boost ? 0.5 : 1))).join(',') + ')';
       y.fillRect(0, 0, n, n);
-      if (boost) { const u = mk(); u.getContext('2d').drawImage(t, 0, 0); y.globalCompositeOperation = 'lighter'; y.drawImage(u, 0, 0); }   // brighter than rendered: double it
+      if (boost) { const u = scratchB; u.width = u.height = n; u.getContext('2d').drawImage(t, 0, 0); y.globalCompositeOperation = 'lighter'; y.drawImage(u, 0, 0); }   // brighter than rendered: double it
       y.globalCompositeOperation = 'destination-in';
       y.drawImage(haveMask ? mask : pre.im, 0, 0, n, n);
-      out = mk(); const x = out.getContext('2d');
+      out = document.createElement('canvas'); out.width = out.height = n; const x = out.getContext('2d');
       x.drawImage(pre.im, 0, 0, n, n); x.drawImage(t, 0, 0);
-      if (tintCache.size > 160) tintCache.clear();
       tintCache.set(key, out);
+      if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
       return out;
     }
 
     /* ---------- Step 2: photo ---------- */
     const fileIn = $('file'), drop = $('dropzone');
-    fileIn.addEventListener('change', e => e.target.files[0] && loadPhoto(e.target.files[0]));
+    fileIn.addEventListener('change', e => { const f = e.target.files[0]; if (f) loadPhoto(f); e.target.value = ''; });
     ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('drag'); }));
     ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('drag'); }));
     drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadPhoto(f); });
@@ -603,7 +661,7 @@
     $('stageWrap').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadPhoto(f); });
 
     function loadPhoto(file) {
-      if (!file.type.startsWith('image/')) { alertText('That file is not an image.'); return; }
+      if (file.type && !file.type.startsWith('image/')) { alertText('That file is not an image.'); return; }
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => {
@@ -613,6 +671,7 @@
         off.width = Math.round(img.naturalWidth * s); off.height = Math.round(img.naturalHeight * s);
         off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
         URL.revokeObjectURL(url);
+        if (state.photo) state.photo.width = state.photo.height = 0;   // free the previous photo now (iPhone Safari is slow to)
         state.photo = off;
         canvas.width = off.width; canvas.height = off.height;
         $('empty').style.display = 'none';
@@ -622,7 +681,7 @@
         startTapping();
         $('uploadLabel').textContent = 'Change photo';
         draw();
-        if (window.matchMedia('(max-width: 960px)').matches) $('stageWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.matchMedia('(max-width: 960px)').matches) window.scrollTo({ top: document.querySelector('.cfg-stage').getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' });
         else window.scrollTo({ top: document.querySelector('.cfg').getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' });
       };
       img.onerror = () => { URL.revokeObjectURL(url); alertText('Could not read that photo. Try a JPG or PNG.'); };
@@ -643,7 +702,7 @@
 
     /* ---------- Tap to place ---------- */
     function startTapping() {
-      state.placing = 0; state.tapped = [];
+      state.placing = 0; state.tapped = []; state.tapToken = (state.tapToken || 0) + 1; state.fitting = false; state.pendingTap = null;
       canvas.classList.add('placing');
       $('fitStep').classList.add('locked');
       $('download').disabled = true;
@@ -664,6 +723,18 @@
       draw();
     }
     function placeTap(p) {
+      if (state.fitting) return;
+      state.fitting = true; state.pendingTap = p;
+      const token = state.tapToken, hint = $('hint').textContent;
+      setHint('Finding the wheel…', true); draw();
+      // let the marker and hint appear before the fitting (the heavy part) runs
+      requestAnimationFrame(() => setTimeout(() => {
+        state.fitting = false; state.pendingTap = null;
+        if (token !== state.tapToken || state.placing === null) { draw(); return; }
+        setHint(hint, true); fitTap(p);
+      }, 20));
+    }
+    function fitTap(p) {
       const prev = state.tapped[0];
       let f = null;
       try { f = window.WheelFit ? window.WheelFit.fitAt(p.x, p.y, prev ? prev.size : null) : null; } catch (e) { console.warn(e); }
@@ -698,6 +769,7 @@
       w.angle = Math.max(-60, Math.min(60, Math.round(dir * mag)));
     }
     $('skipTap').addEventListener('click', () => {
+      if (state.fitting) return;
       if (state.placing === 1 && state.tapped.length === 1) {
         // close-up of a single wheel
         const w = state.tapped[0];
@@ -775,7 +847,9 @@
       close: { D: 3.0,  F: 1.35, tilts: [0],        dir: '-close/' }
     };
     for (let a = -60; a <= 60; a += 3) FR.angles.push(a);
-    const frameCache = new Map();
+    // Wheel pictures already requested, most recently used last. Bounded: decoded pictures take ~1 MB each,
+    // and browsing every wheel at every angle would otherwise run a phone out of memory.
+    const frameCache = new Map(), FRAME_CACHE_MAX = 120;
     function nearest(list, v) { return list.reduce((b, q) => Math.abs(q - v) < Math.abs(b - v) ? q : b, list[0]); }
     function snapSpin(v) {
       const m = ((v % FR.period) + FR.period) % FR.period;
@@ -788,7 +862,9 @@
     function frameUrl(k) { return k.base + 't' + k.t + '_a' + k.a + '_s' + k.s + '.webp'; }
     function loadFrame(url) {
       let im = frameCache.get(url);
-      if (!im) { im = new Image(); im.onload = () => draw(); im.src = url; frameCache.set(url, im); }
+      if (im) { frameCache.delete(url); frameCache.set(url, im); return im; }
+      im = new Image(); im.decoding = 'async'; im.onload = () => draw(); im.src = url; frameCache.set(url, im);
+      if (frameCache.size > FRAME_CACHE_MAX) frameCache.delete(frameCache.keys().next().value);
       return im;
     }
     // The exact picture if it has loaded; otherwise the closest one already loaded (so dragging never flickers).
@@ -839,9 +915,6 @@
     }
 
     /* ---------- Drawing ---------- */
-    // "Match lighting": darken or brighten only the wheel's own pixels.
-    // Uses compositing instead of the canvas brightness filter, which Safari ignores.
-    const litCanvas = document.createElement('canvas'), litCtx = litCanvas.getContext('2d');
     /* ---------- Lighting detector ----------
        Reads the photo around each wheel and tones the wheel to match: dimmer in shade, indoors or at night,
        and a slight colour cast under warm or cool light. Works from a small copy of the photo. */
@@ -851,6 +924,7 @@
       c.width = Math.max(1, Math.round(photo.width * k)); c.height = Math.max(1, Math.round(photo.height * k));
       const x = c.getContext('2d'); x.drawImage(photo, 0, 0, c.width, c.height);
       lightSrc = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data, cache: new Map() };
+      c.width = c.height = 0;
       lightSrc.global = regionLight(0, 0, 1, 1, null);
     }
     // Brightness of a region's highlights (95th-percentile luminance) and the average colour of its bright parts.
@@ -877,10 +951,12 @@
     }
     function lightFor(w) {
       if (!lightSrc || !lightSrc.global) return null;
-      const key = w.x.toFixed(3) + ',' + w.y.toFixed(3) + ',' + w.size.toFixed(1);
+      // light changes slowly across a photo: work on a coarse grid so small drags reuse the result
+      const qx = Math.round(w.x * 100) / 100, qy = Math.round(w.y * 100) / 100, qs = Math.round(w.size * 2) / 2;
+      const key = qx + ',' + qy + ',' + qs;
       let v = lightSrc.cache.get(key); if (v) return v;
-      const S = lightSrc, rx = w.size / 200, ry = rx * S.w / S.h;     // wheel radius as fractions of width / height
-      const loc = regionLight(w.x - rx * 1.9, w.y - ry * 1.4, w.x + rx * 1.9, w.y + ry * 1.4, { x: w.x * S.w, y: w.y * S.h, r: rx * S.w }) || S.global, G = S.global;
+      const S = lightSrc, rx = qs / 200, ry = rx * S.w / S.h;     // wheel radius as fractions of width / height
+      const loc = regionLight(qx - rx * 1.9, qy - ry * 1.4, qx + rx * 1.9, qy + ry * 1.4, { x: qx * S.w, y: qy * S.h, r: rx * S.w }) || S.global, G = S.global;
       // Exposure from the photo's brightest highlights (sky, reflections): a white wheel shouldn't outshine them.
       // Then a mild extra dimming when the wheel's surroundings are darker than the photo overall (shade, under the arch).
       const expo = Math.pow(Math.min(245, G.top) / 235, 0.9);
@@ -894,24 +970,39 @@
       return v;
     }
     // Tone a wheel picture for the photo's light (canvas compositing; Safari ignores ctx.filter).
-    function lit(src, px, L) {
+    // Worked at the picture's own resolution (the final draw scales it), and kept per wheel until the
+    // picture or the light changes, so dragging doesn't redo it every frame.
+    const litSlots = [];
+    function lit(src, px, L, slot) {
       if (!L) return src;
-      const n = Math.max(32, Math.min(1400, Math.round(px)));
-      if (litCanvas.width !== n || litCanvas.height !== n) { litCanvas.width = n; litCanvas.height = n; }
-      const c = litCtx, m = Math.min(1, L.b);
+      const sw = src.naturalWidth || src.width || 480, n = Math.max(32, Math.min(sw, Math.round(px)));
+      const q = v => Math.round(v * 200) / 200, b = q(L.b), lr = q(L.r), lg = q(L.g), lb = q(L.bl);
+      const key = n + '|' + b + '|' + lr + '|' + lg + '|' + lb;
+      let e = litSlots[slot];
+      if (!e) { const cv = document.createElement('canvas'); e = litSlots[slot] = { cv, c: cv.getContext('2d'), src: null, key: '' }; }
+      if (e.src === src && e.key === key) return e.cv;
+      const c = e.c, m = Math.min(1, b);
+      if (e.cv.width !== n || e.cv.height !== n) { e.cv.width = n; e.cv.height = n; }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.clearRect(0, 0, n, n);
       c.drawImage(src, 0, 0, n, n);
       c.globalCompositeOperation = 'multiply';
-      c.fillStyle = 'rgb(' + Math.round(255 * m * L.r) + ',' + Math.round(255 * m * L.g) + ',' + Math.round(255 * m * L.bl) + ')';
+      c.fillStyle = 'rgb(' + Math.round(255 * m * lr) + ',' + Math.round(255 * m * lg) + ',' + Math.round(255 * m * lb) + ')';
       c.fillRect(0, 0, n, n);
       c.globalCompositeOperation = 'destination-in';          // keep the wheel's own outline
       c.drawImage(src, 0, 0, n, n);
-      if (L.b > 1) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = L.b - 1; c.drawImage(src, 0, 0, n, n); }
+      if (b > 1) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = b - 1; c.drawImage(src, 0, 0, n, n); }
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-      return litCanvas;
+      e.src = src; e.key = key;
+      return e.cv;
     }
+    // Redraws are batched to one per screen refresh (dragging fires many events per frame).
+    let drawQueued = 0;
     function draw(forExport) {
+      if (forExport === true) { render(true); return; }
+      if (!drawQueued) drawQueued = requestAnimationFrame(() => { drawQueued = 0; render(false); });
+    }
+    function render(forExport) {
       if (!state.photo) return;
       const W = canvas.width, H = canvas.height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -952,7 +1043,7 @@
         }
         if (!use3d && img && img.complete && img.naturalWidth) {
           ctx.rotate(w.spin * Math.PI / 180);
-          ctx.drawImage(lit(img, d, lightFor(w)), -r, -r, d, d);
+          ctx.drawImage(lit(img, d, lightFor(w), i), -r, -r, d, d);
         }
         ctx.restore();
         if (use3d) {
@@ -962,7 +1053,7 @@
           ctx.save();
           tracePath(outline, r * 1.012);
           ctx.clip();
-          ctx.drawImage(lit(tinted(pre, wheelDef), size, lightFor(w)), fit.dx * r - size / 2, fit.dy * r - size / 2, size, size);
+          ctx.drawImage(lit(tinted(pre, wheelDef), size, lightFor(w), i), fit.dx * r - size / 2, fit.dy * r - size / 2, size, size);
           ctx.restore();
         }
         ctx.restore();
@@ -986,6 +1077,12 @@
           ctx.restore();
         }
       });
+      if (state.pendingTap && !forExport) {
+        const p = state.pendingTap, R = Math.max(10, W * 0.014);
+        ctx.save(); ctx.strokeStyle = '#e8631a'; ctx.lineWidth = Math.max(2, W / 450);
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R * 0.25, 0, Math.PI * 2); ctx.fillStyle = '#e8631a'; ctx.fill(); ctx.restore();
+      }
       if (forExport) watermark(W, H);
     }
     function watermark(W, H) {
@@ -1028,8 +1125,15 @@
       });
       return best;
     }
+    let tapStart = null, lastPointer = 'mouse';
     canvas.addEventListener('pointerdown', e => {
-      if (state.placing !== null) { placeTap(toCanvas(e)); return; }
+      lastPointer = e.pointerType;
+      if (e.pointerType === 'mouse') {
+        if (e.button !== 0) return;
+        e.preventDefault(); canvas.focus({ preventScroll: true });   // no text selection while dragging
+      }
+      // tapping a wheel: it's placed on release, so a swipe that scrolls the page doesn't count as a tap
+      if (state.placing !== null) { if (e.isPrimary) tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, toCanvas(e));
       if (pointers.size === 1) {
@@ -1062,12 +1166,27 @@
       }
     });
     function endPointer(e) {
+      if (tapStart && e.pointerId === tapStart.id) {
+        const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y); tapStart = null;
+        if (e.type === 'pointerup' && moved < 12 && state.placing !== null) placeTap(toCanvas(e));
+        return;
+      }
       pointers.delete(e.pointerId);
       if (pointers.size < 2) pinch = null;
       if (!pointers.size) { if (state.adjusting) adjust(); drag = null; canvas.classList.remove('dragging'); }
     }
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
+    // On a phone, a finger on a wheel moves it; anywhere else on the photo the page scrolls as usual.
+    canvas.addEventListener('touchstart', e => {
+      if (state.placing !== null) return;
+      if (drag || pinch) { e.preventDefault(); return; }
+      const t = e.touches[0], r = canvas.getBoundingClientRect();
+      if (hitTest({ x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height }) >= 0) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => { if (drag || pinch) e.preventDefault(); }, { passive: false });
+    // no "save image" menu from a long press (the saved picture should carry the watermark)
+    canvas.addEventListener('contextmenu', e => { if (lastPointer !== 'mouse') e.preventDefault(); });
     // scroll wheel / trackpad to resize the wheel under the cursor
     canvas.addEventListener('wheel', e => {
       const i = hitTest(toCanvas(e)); if (i < 0) return;
@@ -1081,7 +1200,7 @@
     canvas.addEventListener('keydown', e => {
       const w = state.wheels[state.active], step = e.shiftKey ? 0.01 : 0.002;
       const k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-      if (!k) return; e.preventDefault(); w.x += k[0]; w.y += k[1]; adjust(); draw();
+      if (!k) return; e.preventDefault(); w.x = Math.min(1, Math.max(0, w.x + k[0])); w.y = Math.min(1, Math.max(0, w.y + k[1])); adjust(); draw();
     });
 
     /* ---------- Summary, quote, download ---------- */
@@ -1095,16 +1214,26 @@
     }
     $('download').addEventListener('click', () => {
       if (!state.photo) return;
-      draw(true);
+      render(true);
       const name = 'vanguard-' + state.wheel.toLowerCase() + '.jpg';
-      canvas.toBlob(blob => {
+      // made synchronously so the phone's share sheet still counts as a response to the tap
+      const data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(data.length);
+      for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+      draw();
+      const blob = new Blob([bytes], { type: 'image/jpeg' });
+      if (window.gtag) gtag('event', 'configurator_download', { wheel: state.wheel });
+      const saveFile = () => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        draw();
-      }, 'image/jpeg', 0.92);
-      if (window.gtag) gtag('event', 'configurator_download', { wheel: state.wheel });
+      };
+      let file = null;
+      try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { /* older browsers */ }
+      const phone = window.matchMedia('(pointer: coarse)').matches;
+      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(err => { if (err && err.name !== 'AbortError') saveFile(); });
+      } else saveFile();
     });
     $('quote').addEventListener('click', () => { if (window.gtag) gtag('event', 'configurator_quote', { wheel: state.wheel }); });
 
