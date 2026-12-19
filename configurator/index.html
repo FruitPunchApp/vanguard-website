@@ -69,15 +69,15 @@
     .cfg-panel { background: var(--navy); border-right: 1px solid rgba(240,232,208,0.08); padding: 2rem 1.75rem 3rem; display: flex; flex-direction: column; gap: 2.25rem; }
     .step-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; color: var(--orange); font-size: 0.8rem; letter-spacing: 0.2em; }
     .step h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; line-height: 1; margin: 0.2rem 0 1rem; color: var(--cream); }
-    .ctl label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.5); }
+    .ctl label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
     .upload { display: block; border: 1.5px dashed rgba(232,99,26,0.55); padding: 1.4rem 1rem; text-align: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
     .upload:hover, .upload.drag { background: rgba(232,99,26,0.08); border-color: var(--orange); }
     .upload strong { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream); }
-    .upload small { display: block; margin-top: 0.35rem; font-size: 0.75rem; color: rgba(240,232,208,0.5); font-weight: 300; line-height: 1.5; }
+    .upload small { display: block; margin-top: 0.35rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); font-weight: 300; line-height: 1.5; }
     .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .tips { margin-top: 0.75rem; font-size: 0.75rem; color: rgba(240,232,208,0.5); line-height: 1.6; font-weight: 300; }
+    .tips { margin-top: 0.75rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); line-height: 1.6; font-weight: 300; }
     .tips li { list-style: none; padding-left: 1rem; position: relative; }
     .tips li::before { content: '—'; position: absolute; left: 0; color: var(--orange); }
 
@@ -86,7 +86,7 @@
     .color-pick { margin-top: 1rem; }
     .color-pick[hidden] { display: none; }
     .cp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem; }
-    .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.5); }
+    .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     .cp-head output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--cream); text-align: right; }
     .cp-swatches { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
     .cp-swatches button, .cp-custom { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(240,232,208,0.25); padding: 0; cursor: pointer; position: relative; }
@@ -98,7 +98,7 @@
     .wheel-opt[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
     .wheel-opt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; margin-bottom: 0.5rem; }
     .wheel-opt .wn { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1; }
-    .wheel-opt .wp { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.5); margin-top: 0.25rem; }
+    .wheel-opt .wp { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.25rem; }
     .wheel-opt .wp b { color: var(--orange); font-weight: 400; }
     .wheel-opt { position: relative; }
     .badge3d { position: absolute; top: 0.45rem; right: 0.45rem; background: var(--orange); color: var(--cream); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 0.6rem; letter-spacing: 0.12em; padding: 0.15rem 0.35rem; }
@@ -113,7 +113,7 @@
     input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--orange); margin-top: -7px; border: 2px solid var(--navy); }
     input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: var(--orange); border: 2px solid var(--navy); border-radius: 0; }
     .seg { display: flex; margin-bottom: 1rem; }
-    .seg button { flex: 1; background: transparent; color: rgba(240,232,208,0.55); border: 1px solid rgba(240,232,208,0.15); padding: 0.55rem 0.4rem; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.7rem; cursor: pointer; }
+    .seg button { flex: 1; background: transparent; color: rgba(240,232,208,0.62); border: 1px solid rgba(240,232,208,0.15); padding: 0.55rem 0.4rem; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.7rem; cursor: pointer; }
     .seg button + button { border-left: none; }
     .seg button[aria-pressed="true"] { background: var(--orange); color: var(--cream); border-color: var(--orange); }
     .check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: rgba(240,232,208,0.65); margin-bottom: 1rem; cursor: pointer; }
@@ -148,16 +148,19 @@
     .adj-reset { margin-left: auto; padding: 0.5rem 1rem; }
     .adj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1.5rem; }
     .adj-grid .ctl { margin-bottom: 0.35rem; }
+    .size-row { display: flex; align-items: center; gap: 0.45rem; }
+    .nudge { flex: none; width: 28px; height: 28px; background: transparent; border: 1px solid rgba(240,232,208,0.25); color: var(--cream); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0; }
+    .nudge:hover { border-color: var(--orange); color: var(--orange); }
     .adj-swap { padding: 0.4rem 0; margin-right: 0; }
     .adj-swap[hidden], .seg button[hidden] { display: none; }
-    .more-btn { background: none; border: none; color: rgba(240,232,208,0.55); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.4rem 0 0.6rem; margin-right: 1.25rem; cursor: pointer; }
+    .more-btn { background: none; border: none; color: rgba(240,232,208,0.62); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.4rem 0 0.6rem; margin-right: 1.25rem; cursor: pointer; }
     .more-btn:hover { color: var(--orange); }
     .stage-bar { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; border-top: 1px solid rgba(240,232,208,0.08); background: var(--navy); }
     .summary { flex: 1; min-width: 220px; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
     .summary .s1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; line-height: 1; }
-    .summary .s2 { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.5); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .summary .s2 { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
     .stage-bar .btn-primary, .stage-bar .btn-ghost { display: flex; align-items: center; justify-content: center; padding: 1.1rem 1.6rem; border-top: none; border-bottom: none; border-right: none; }
-    .privacy { font-size: 0.7rem; color: rgba(240,232,208,0.4); font-weight: 300; line-height: 1.6; }
+    .privacy { font-size: 0.7rem; color: rgba(240,232,208,0.62); font-weight: 300; line-height: 1.6; }
 
     footer { background-color: var(--navy); }
     .footer-inner { display: flex; align-items: stretch; justify-content: space-between; }
@@ -183,25 +186,38 @@
       canvas#stage { max-height: 42vh; }
       .adjust { padding: 0.75rem 1rem 0.2rem; }
       .adj-reset { margin-left: 0; }
-      .wheel-grid { grid-template-columns: repeat(4, 1fr); }
+      .wheel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* equal columns even when a name is long */
+      .wheel-opt { padding: 0.45rem 0.3rem 0.5rem; }
+      .wheel-opt .wn { font-size: clamp(0.6rem, 3vw, 1rem); white-space: nowrap; overflow: hidden; }
       .wheel-opt .wp { display: none; }
     }
-    @media (max-width: 768px) {
+    /* menu button once the logo and six links no longer fit (they need about 773px) */
+    @media (max-width: 780px) {
       .header-nav { display: none; }
       .menu-toggle { display: flex; margin-left: auto; }
       .header-brand { padding-right: 2.25rem; }
       .header-nav.open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; width: 100%; background: var(--navy); z-index: 300; border-top: 1px solid rgba(240,232,208,0.08); }
       .header-nav.open a { height: auto; padding: 1rem 1.5rem; border-left: none; border-bottom: 1px solid rgba(240,232,208,0.06); }
+    }
+    @media (max-width: 768px) {
       .breadcrumb { padding: 0.85rem 1.5rem; }
       .cfg-intro { padding: 2.25rem 1.5rem 1.75rem; }
       .cfg-panel { padding: 1.5rem 1.25rem 2.5rem; }
       .cfg-stage { position: static; }
       .stage-bar .btn-primary, .stage-bar .btn-ghost { flex: 1 1 50%; }
+    }
+    /* this page's footer has one more link (Configurator) than the others, so it stacks a little sooner */
+    @media (max-width: 820px) {
       .footer-inner { flex-direction: column; }
       .footer-brand { clip-path: none; padding: 1.5rem; }
       .footer-nav { flex-wrap: wrap; padding: 1rem; border-top: 1px solid rgba(240,232,208,0.07); }
       .footer-nav a { border-left: none; height: auto; padding: 0.5rem 0.75rem; }
       .footer-copy { padding: 1rem 1.5rem; border-left: none; border-top: 1px solid rgba(240,232,208,0.07); }
+    }
+    /* Touch screens of any width (phones, tablets, touch laptops): thumb-sized targets */
+    @media (pointer: coarse) {
+      .nudge { width: 40px; height: 40px; font-size: 1.2rem; }
+      .more-btn { min-height: 40px; }
     }
   </style>
 </head>
@@ -215,7 +231,7 @@
           <span class="wm-sub">Wheel Co.</span>
         </div>
       </a>
-      <button class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">☰</button>
+      <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">☰</button>
       <nav class="header-nav" id="site-nav" aria-label="Main navigation">
         <a href="https://vanguardwheelco.com">Home</a>
         <a href="/#designs">Designs</a>
@@ -282,11 +298,11 @@
           </svg>
           <p>Add a photo of your car<br>to start placing wheels</p>
         </div>
-        <canvas id="stage" aria-label="Your car with Vanguard wheels. Drag a wheel to move it."></canvas>
+        <canvas id="stage" role="img" aria-label="Your car with Vanguard wheels. Drag a wheel to move it."></canvas>
         <div class="stage-hint" id="hint">Drag each wheel onto its hub</div>
         <button type="button" class="skip-tap" id="skipTap" hidden>Skip, place them for me</button>
       </div>
-        <section class="adjust locked" id="fitStep" aria-label="Line it up">
+        <section class="adjust locked" id="fitStep" aria-label="Line it up" inert>
           <div class="adj-top">
             <span class="adj-title">Line it up</span>
             <div class="seg" id="wheelSeg" role="group" aria-label="Which wheel to adjust">
@@ -295,16 +311,16 @@
             </div>
             <button type="button" class="more-btn adj-swap" id="swapFR" title="Use this if front and rear are the wrong way round">⇄ Swap front / rear</button>
             <label class="check"><input type="checkbox" id="link" checked> Adjust both together</label>
-            <div class="seg" id="lensSeg" role="group" aria-label="Photo type">
-              <button type="button" data-lens="far" aria-pressed="true">Whole car</button>
-              <button type="button" data-lens="close" aria-pressed="false">Close-up</button>
-            </div>
             <button type="button" class="btn-ghost adj-reset" id="reset">Tap wheels again</button>
           </div>
           <div class="adj-grid">
           <div class="ctl">
             <div class="ctl-head"><label for="size">Size</label><output id="sizeOut"></output></div>
-            <input type="range" id="size" min="4" max="70" step="0.1" value="17">
+            <div class="size-row">
+              <button type="button" class="nudge" id="sizeDown" aria-label="Smaller">−</button>
+              <input type="range" id="size" min="-30" max="30" step="0.5" value="0" aria-describedby="sizeOut">
+              <button type="button" class="nudge" id="sizeUp" aria-label="Larger">+</button>
+            </div>
           </div>
           <div class="ctl">
             <div class="ctl-head"><label for="angle">Camera angle</label><output id="angleOut"></output></div>
@@ -335,7 +351,7 @@
   <footer>
     <div class="footer-inner">
       <div class="footer-brand"><span class="wm-vanguard">Vanguard</span><span class="wm-sub">Wheel Co.</span></div>
-      <nav class="footer-nav">
+      <nav class="footer-nav" aria-label="Footer">
         <a href="/">Home</a><a href="/#designs">Designs</a><a href="/configurator/">Configurator</a><a href="/blog/index.html">Journal</a><a href="/#about">About</a><a href="/#contact">Contact</a>
       </nav>
       <span class="footer-copy">© 2026 Vanguard Wheel Co.</span>
@@ -704,7 +720,7 @@
     function startTapping() {
       state.placing = 0; state.tapped = []; state.tapToken = (state.tapToken || 0) + 1; state.fitting = false; state.pendingTap = null;
       canvas.classList.add('placing');
-      $('fitStep').classList.add('locked');
+      $('fitStep').classList.add('locked'); $('fitStep').inert = true;
       $('download').disabled = true;
       $('skipTap').hidden = false;
       $('skipTap').textContent = 'Skip, place them for me';
@@ -712,10 +728,11 @@
       draw();
     }
     function finishPlacing(wheels, linked, msg) {
+      wheels.forEach(w => { w.base = w.placed = w.size; });   // the size slider's middle: "as placed"
       state.wheels = wheels; state.placing = null; state.tapped = [];
       state.link = linked; $('link').checked = linked;
       canvas.classList.remove('placing');
-      $('fitStep').classList.remove('locked');
+      $('fitStep').classList.remove('locked'); $('fitStep').inert = false;
       $('download').disabled = false;
       $('skipTap').hidden = true;
       setActive(0);
@@ -785,10 +802,8 @@
     /* ---------- Step 4: controls ---------- */
     const ctl = { size: $('size'), angle: $('angle'), skew: $('skew'), stretch: $('stretch') };
     document.querySelectorAll('#wheelSeg button').forEach(b => b.addEventListener('click', () => setActive(+b.dataset.target)));
-    document.querySelectorAll('#lensSeg button').forEach(b => b.addEventListener('click', () => setLens(b.dataset.lens)));
     function setLens(l) {
       state.lens = l;
-      document.querySelectorAll('#lensSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lens === l));
       update3dUI(); draw();
     }
     function setActive(i) {
@@ -801,9 +816,38 @@
     }
     $('link').addEventListener('change', e => {
       state.link = e.target.checked;
-      if (state.link) { const a = state.wheels[state.active], o = state.wheels[1 - state.active]; o.size = a.size; o.angle = a.angle; o.tilt = a.tilt; o.spin = a.spin; o.skew = a.skew; o.stretch = a.stretch; draw(); }
+      if (state.link) { const a = state.wheels[state.active], o = state.wheels[1 - state.active]; o.angle = a.angle; o.tilt = a.tilt; o.spin = a.spin; o.skew = a.skew; o.stretch = a.stretch; draw(); }
     });
-    ['size','angle','skew','stretch'].forEach(k => ctl[k].addEventListener('input', () => {
+    // Size: the slider fine-tunes around a base size (-30% .. +30%); - / + nudge by 1% with no limit.
+    // Letting go of the slider at either end re-centres it, so a second drag goes further.
+    // The readout always counts from the size the wheel was placed at.
+    // Linked wheels scale by the same proportion, so a nearer wheel stays bigger than a farther one.
+    const SIZE_MIN = 4, SIZE_MAX = 70, REL = 30;
+    function baseOf(w) { if (!w.base) w.base = w.size; return w.base; }
+    function placedOf(w) { if (!w.placed) w.placed = baseOf(w); return w.placed; }
+    function scaleSize(w, factor) {
+      w.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, w.size * factor));
+      const rel = (w.size / baseOf(w) - 1) * 100;
+      if (Math.abs(rel) > REL + 0.01) w.base = w.size; // past the slider's end: re-centre it on the new size
+    }
+    function resize(i, factor) {
+      scaleSize(state.wheels[i], factor);
+      if (state.link) scaleSize(state.wheels[1 - i], factor);
+    }
+    ctl.size.addEventListener('input', () => {
+      const w = state.wheels[state.active], target = baseOf(w) * (1 + +ctl.size.value / 100);
+      resize(state.active, target / w.size);
+      adjust(); syncOutputs(); draw();
+    });
+    ctl.size.addEventListener('change', () => {
+      if (Math.abs(+ctl.size.value) < REL) return;
+      [state.wheels[state.active], state.link ? state.wheels[1 - state.active] : null].forEach(w => { if (w) w.base = w.size; });
+      syncControls();
+    });
+    [['sizeDown', 1 / 1.01], ['sizeUp', 1.01]].forEach(([id, f]) => $(id).addEventListener('click', () => {
+      resize(state.active, f); adjust(); syncControls(); draw();
+    }));
+    ['angle','skew','stretch'].forEach(k => ctl[k].addEventListener('input', () => {
       const v = +ctl[k].value;
       state.wheels[state.active][k] = v;
       if (state.link) state.wheels[1 - state.active][k] = v;
@@ -823,12 +867,13 @@
     }
     function syncControls() {
       const w = state.wheels[state.active];
-      ctl.size.value = w.size; ctl.angle.value = w.angle; ctl.skew.value = w.skew || 0; ctl.stretch.value = w.stretch || 100;
+      ctl.size.value = Math.round((w.size / baseOf(w) - 1) * 200) / 2; ctl.angle.value = w.angle; ctl.skew.value = w.skew || 0; ctl.stretch.value = w.stretch || 100;
       syncOutputs();
     }
     function syncOutputs() {
       const w = state.wheels[state.active];
-      $('sizeOut').textContent = Math.round(w.size * 10) / 10 + '%';
+      const rel = Math.round((w.size / placedOf(w) - 1) * 200) / 2;
+      $('sizeOut').textContent = rel === 0 ? 'As placed' : (rel > 0 ? '+' : '−') + Math.abs(rel) + '%';
       $('angleOut').textContent = w.angle === 0 ? 'Straight on' : Math.abs(w.angle) + '° ' + (w.angle < 0 ? 'left' : 'right');
       $('skewOut').textContent = (w.skew || 0) === 0 ? 'None' : Math.abs(w.skew) + '° ' + (w.skew < 0 ? 'left' : 'right');
       $('stretchOut').textContent = (w.stretch || 100) + '%';
@@ -907,7 +952,6 @@
     }
     function update3dUI() {
       const def = WHEELS.find(x => x.id === state.wheel), pre = !!def.frames;
-      $('lensSeg').hidden = !pre;
       state.wheels.forEach(w => { if (pre) { w.spin = snapSpin(w.spin); } });
       grid.querySelectorAll('.wheel-opt').forEach(b => { const bd = b.querySelector('.badge3d'); if (bd) bd.hidden = false; });
       if (pre) state.wheels.forEach(w => loadFrame(frameUrl(frameKey(w, def))));
@@ -1155,8 +1199,8 @@
       pointers.set(e.pointerId, toCanvas(e));
       if (pinch && pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        const s = Math.max(4, Math.min(70, pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0));
-        state.wheels[state.active].size = s; if (state.link) state.wheels[1 - state.active].size = s;
+        const w = state.wheels[state.active], target = pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0;
+        resize(state.active, target / w.size);
         syncControls(); draw();
       } else if (drag) {
         const p = toCanvas(e), w = state.wheels[drag.i];
@@ -1191,8 +1235,7 @@
     canvas.addEventListener('wheel', e => {
       const i = hitTest(toCanvas(e)); if (i < 0) return;
       e.preventDefault(); setActive(i);
-      const w = state.wheels[i], s = Math.max(4, Math.min(70, w.size * (e.deltaY < 0 ? 1.02 : 0.98)));
-      w.size = s; if (state.link) state.wheels[1 - i].size = s;
+      resize(i, e.deltaY < 0 ? 1.02 : 1 / 1.02);
       adjust(); syncControls(); draw();
     }, { passive: false });
     // arrow keys nudge the active wheel
