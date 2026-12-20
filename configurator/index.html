@@ -215,9 +215,17 @@
       .footer-copy { padding: 1rem 1.5rem; border-left: none; border-top: 1px solid rgba(240,232,208,0.07); }
     }
     /* Touch screens of any width (phones, tablets, touch laptops): thumb-sized targets */
+    /* no double-tap zoom when buttons are tapped quickly (the - / + size buttons especially) */
+    button, a, label, input, select, .wheel-opt { touch-action: manipulation; }
     @media (pointer: coarse) {
       .nudge { width: 40px; height: 40px; font-size: 1.2rem; }
       .more-btn { min-height: 40px; }
+      /* Sliders on touch screens: the page handles the finger itself (see "Sliders on touch screens" in the
+         script), so a tap or a sideways drag anywhere along the slider works and an up/down swipe scrolls */
+      .ctl { touch-action: pan-y; }
+      .ctl input[type=range] { pointer-events: none; height: 36px; }
+      .ctl input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -12px; }
+      .ctl input[type=range]::-moz-range-thumb { width: 24px; height: 24px; }
     }
   </style>
 </head>
@@ -853,6 +861,47 @@
       if (state.link) state.wheels[1 - state.active][k] = v;
       adjust(); syncOutputs(); draw();
     }));
+    // Sliders on touch screens. iPhone Safari only moves a slider when the finger lands exactly on its knob,
+    // and other browsers move it even when the finger is only scrolling the page. So on touch screens the slider
+    // itself ignores the finger (CSS above) and this follows it instead: a tap jumps the knob there, a sideways
+    // drag follows the finger, and an up/down swipe is left to scroll the page.
+    const TOUCH_KNOB = 26;
+    Object.values(ctl).forEach(input => {
+      const host = input.parentElement;
+      let t = null;
+      const setTo = x => {
+        const r = input.getBoundingClientRect(), min = +input.min, max = +input.max, step = +input.step || 1;
+        const f = Math.min(1, Math.max(0, (x - r.left - TOUCH_KNOB / 2) / (r.width - TOUCH_KNOB)));
+        const v = Math.min(max, Math.max(min, min + Math.round(f * (max - min) / step) * step));
+        if (+input.value !== v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      host.addEventListener('pointerdown', e => {
+        if (getComputedStyle(input).pointerEvents !== 'none' || e.target.closest('button') || !e.isPrimary) return;
+        const r = input.getBoundingClientRect();
+        if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || Math.abs(e.clientY - (r.top + r.height / 2)) > r.height / 2 + 8) return;
+        t = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+      });
+      host.addEventListener('pointermove', e => {
+        if (!t || e.pointerId !== t.id) return;
+        if (!t.active) {
+          const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y);
+          if (dx < 6 || dx < dy) return;
+          t.active = true;
+          try { host.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        setTo(e.clientX);
+      });
+      const end = e => {
+        if (!t || e.pointerId !== t.id) return;
+        const tap = !t.active && e.type === 'pointerup' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10;
+        const dragged = t.active; t = null;
+        if (tap) setTo(e.clientX);
+        if (tap || dragged) input.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      host.addEventListener('pointerup', end);
+      host.addEventListener('pointercancel', end);
+    });
+
     $('reset').addEventListener('click', () => { if (state.photo) startTapping(); });
     // front and rear the wrong way round (e.g. after "place them for me")
     $('swapFR').addEventListener('click', () => { state.wheels.reverse(); setActive(1 - state.active); });
