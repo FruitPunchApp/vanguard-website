@@ -599,7 +599,8 @@
         tint: { mask: WHEEL_DIR + 'brd-mask', label: 'Wheel color', ref: 160, untilMask: 'whole', colors: BRD_COLORS } },
       { id: 'SC1',      img: WHEEL_DIR + 'sc1-face.webp',      frames: WHEEL_DIR + 'sc1', price: '$1,134', spokes: 5 },
       { id: 'Torquent', img: WHEEL_DIR + 'torquent-face.webp', frames: WHEEL_DIR + 'torquent', price: '$1,134', spokes: 5,
-        tint: { mask: WHEEL_DIR + 'torquent-mask', label: 'Center color', ref: 224, colors: TORQUENT_COLORS } },
+        // the centre is rendered in white paint, which shows very little shading: `depth` and `gloss` bring it back when it's coloured
+        tint: { mask: WHEEL_DIR + 'torquent-mask', label: 'Center color', ref: 224, depth: 4, gloss: 0.25, colors: TORQUENT_COLORS } },
       { id: 'Taza',     img: WHEEL_DIR + 'taza-face.webp',     frames: WHEEL_DIR + 'taza', price: '$836',   spokes: 5 }
     ];
 
@@ -675,6 +676,12 @@
       let out = tintCache.get(key);
       if (out) { tintCache.delete(key); tintCache.set(key, out); return out; }   // most recently used last
       const n = pre.im.naturalWidth || pre.im.width, hex = c.hex.replace('#', '');
+      if (def.tint.depth && haveMask) {
+        out = paintWithDepth(pre.im, mask, n, [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)), def.tint);
+        tintCache.set(key, out);
+        if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
+        return out;
+      }
       const m = [0, 2, 4].map(i => Math.min(2, parseInt(hex.slice(i, i + 2), 16) / def.tint.ref)), boost = Math.max(...m) > 1;
       const t = scratchA; t.width = t.height = n; const y = t.getContext('2d');
       y.drawImage(pre.im, 0, 0, n, n);
@@ -689,6 +696,50 @@
       tintCache.set(key, out);
       if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
       return out;
+    }
+
+    // Colour a part that was rendered in white paint. White paint shows little shading, and simply scaling it to a
+    // colour keeps that flat look, so the shading is deepened (raised to the power `depth`, after a light smoothing
+    // that keeps picture grain from being deepened too), and the brightest parts get a little uncoloured gloss,
+    // the way a painted surface reflects light. The middle shade of the part comes out as the chosen colour.
+    function paintWithDepth(im, mask, n, rgb, opt) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      x.drawImage(mask, 0, 0, n, n); const ma = x.getImageData(0, 0, n, n).data;
+      x.clearRect(0, 0, n, n); x.drawImage(im, 0, 0, n, n);
+      const img = x.getImageData(0, 0, n, n), d = img.data, N = n * n;
+      const w = new Float32Array(N), lw = new Float32Array(N), hist = new Uint32Array(256);
+      let cnt = 0;
+      for (let i = 0, j = 0; i < N; i++, j += 4) {
+        const a = ma[j + 3] / 255; if (!a) continue;
+        const L = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+        w[i] = a; lw[i] = L * a;
+        if (a > 0.5 && d[j + 3] > 200) { hist[L | 0]++; cnt++; }
+      }
+      if (!cnt) return im;
+      let med = 128; for (let v = 0, acc = 0; v < 256; v++) { acc += hist[v]; if (acc >= cnt / 2) { med = Math.max(1, v); break; } }
+      // 3x3 smoothing inside the part only, as a sideways pass then an up-down pass
+      const hw = new Float32Array(N), hl = new Float32Array(N);
+      for (let y = 0; y < n; y++) { const r = y * n;
+        for (let xx = 0; xx < n; xx++) { const i = r + xx;
+          hw[i] = w[i] + (xx > 0 ? w[i - 1] : 0) + (xx < n - 1 ? w[i + 1] : 0);
+          hl[i] = lw[i] + (xx > 0 ? lw[i - 1] : 0) + (xx < n - 1 ? lw[i + 1] : 0); } }
+      // shade and gloss looked up from tables over the shade range 0 .. 2 (1 = the part's middle shade)
+      const STEPS = 1024, shadeT = new Float32Array(STEPS + 1), glossT = new Float32Array(STEPS + 1), gl = (opt.gloss || 0) * 255;
+      for (let q = 0; q <= STEPS; q++) { const sv = q * 2 / STEPS; shadeT[q] = Math.pow(Math.max(sv, 0.001), opt.depth); glossT[q] = Math.min(1, Math.max(0, (sv - 1.03) / 0.05)) * gl; }
+      const toQ = STEPS / 2 / med;
+      for (let i = 0; i < N; i++) {
+        const a = w[i]; if (!a) continue;
+        const up = i >= n ? i - n : -1, dn = i < N - n ? i + n : -1;
+        const ws = hw[i] + (up >= 0 ? hw[up] : 0) + (dn >= 0 ? hw[dn] : 0);
+        const ls = hl[i] + (up >= 0 ? hl[up] : 0) + (dn >= 0 ? hl[dn] : 0);
+        const q = Math.min(STEPS, Math.round(ls / ws * toQ)), sh = shadeT[q], g = glossT[q], j = i * 4;
+        d[j]     = d[j]     * (1 - a) + Math.min(255, rgb[0] * sh + g) * a;
+        d[j + 1] = d[j + 1] * (1 - a) + Math.min(255, rgb[1] * sh + g) * a;
+        d[j + 2] = d[j + 2] * (1 - a) + Math.min(255, rgb[2] * sh + g) * a;
+      }
+      x.putImageData(img, 0, 0);
+      return cv;
     }
 
     /* ---------- Step 2: photo ---------- */
