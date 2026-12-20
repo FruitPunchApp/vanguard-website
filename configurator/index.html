@@ -166,7 +166,8 @@
     .adj-top .seg, .adj-top .check { margin: 0; }
     .adj-top .seg button { padding: 0.45rem 0.8rem; }
     .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .adj-reset { margin-left: auto; padding: 0.5rem 1rem; }
+    .adj-actions { margin-left: auto; display: flex; gap: 0.5rem; }
+    .adj-reset, .adj-undo { padding: 0.5rem 1rem; }
     .adj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1.5rem; }
     .adj-grid .ctl { margin-bottom: 0.35rem; }
     .size-row { display: flex; align-items: center; gap: 0.45rem; }
@@ -206,7 +207,7 @@
       .stage-wrap { padding: 0.75rem; min-height: 200px; position: sticky; top: 56px; z-index: 5; background: var(--navy-dk); }
       canvas#stage { max-height: 42vh; }
       .adjust { padding: 0.75rem 1rem 0.2rem; }
-      .adj-reset { margin-left: 0; }
+      .adj-actions { margin-left: 0; }
       .wheel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* equal columns even when a name is long */
       .wheel-opt { padding: 0.45rem 0.3rem 0.5rem; }
       .wheel-opt .wn { font-size: clamp(0.6rem, 3vw, 1rem); white-space: nowrap; overflow: hidden; }
@@ -336,7 +337,10 @@
             </div>
             <button type="button" class="more-btn adj-swap" id="swapFR" title="Use this if front and rear are the wrong way round">⇄ Swap front / rear</button>
             <label class="check"><input type="checkbox" id="link" checked> Adjust both together</label>
-            <button type="button" class="btn-ghost adj-reset" id="reset">Tap wheels again</button>
+            <div class="adj-actions">
+              <button type="button" class="btn-ghost adj-undo" id="undo" disabled>↶ Undo</button>
+              <button type="button" class="btn-ghost adj-reset" id="reset">Tap wheels again</button>
+            </div>
           </div>
           <div class="adj-grid">
           <div class="ctl">
@@ -764,6 +768,7 @@
         off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
         URL.revokeObjectURL(url);
         if (state.photo) state.photo.width = state.photo.height = 0;   // free the previous photo now (iPhone Safari is slow to)
+        forgetUndo();
         state.photo = off;
         canvas.width = off.width; canvas.height = off.height;
         $('empty').style.display = 'none';
@@ -814,6 +819,7 @@
       setActive(0);
       setHint(msg, false);
       draw();
+      settle(true);   // the placement is a step of its own, even if the next change comes straight after
     }
     function placeTap(p) {
       if (state.fitting) return;
@@ -971,6 +977,39 @@
     });
 
     $('reset').addEventListener('click', () => { if (state.photo) startTapping(); });
+
+    /* ---------- Undo: one step back ---------- */
+    // A step is whatever happens until things go still: a whole drag, slider move or pinch, a tap of - or +,
+    // a wheel or colour change, Swap, the link switch, or tapping the wheels again. Only the last step is kept:
+    // Undo puts it back, then greys out until something changes again. A new photo starts fresh.
+    const undoBtn = $('undo'), held = new Set();
+    var settled = null, undoTo = null, settleTimer = 0;   // var: draw() can run before this line during start-up
+    const snapshot = () => JSON.stringify({ wheel: state.wheel, wheels: state.wheels, link: state.link, colors: state.colors, lens: state.lens });
+    function changed() { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 450); }
+    function settle(now) {
+      if (!state.photo) return;
+      if (!now && (held.size || state.placing !== null || state.fitting)) { changed(); return; }   // still mid-gesture or placing
+      clearTimeout(settleTimer);
+      const cur = snapshot();
+      if (settled === null) settled = cur;
+      else if (cur !== settled) { undoTo = settled; settled = cur; }
+      undoBtn.disabled = !undoTo;
+    }
+    function forgetUndo() { clearTimeout(settleTimer); settled = undoTo = null; undoBtn.disabled = true; }
+    document.addEventListener('pointerdown', e => { if (e.isPrimary) held.clear(); held.add(e.pointerId); }, true);
+    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { held.delete(e.pointerId); changed(); }, true));
+    window.addEventListener('blur', () => { held.clear(); changed(); });
+    ['change', 'keyup'].forEach(t => document.addEventListener(t, changed, true));
+    undoBtn.addEventListener('click', () => {
+      if (!undoTo) return;
+      const s = JSON.parse(undoTo);
+      state.wheel = s.wheel; state.wheels = s.wheels; state.link = s.link; state.colors = s.colors; state.lens = s.lens;
+      settled = undoTo; undoTo = null; undoBtn.disabled = true;
+      $('link').checked = s.link;
+      grid.querySelectorAll('.wheel-opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === s.wheel));
+      updateSummary(); update3dUI(); updateColorUI();
+      setActive(Math.min(state.active, state.wheels.length - 1));
+    });
     // front and rear the wrong way round (e.g. after "place them for me")
     $('swapFR').addEventListener('click', () => { state.wheels.reverse(); setActive(1 - state.active); });
     $('shapeReset').addEventListener('click', () => {
@@ -1161,6 +1200,7 @@
     let drawQueued = 0;
     function draw(forExport) {
       if (forExport === true) { render(true); return; }
+      changed();
       if (!drawQueued) drawQueued = requestAnimationFrame(() => { drawQueued = 0; render(false); });
     }
     function render(forExport) {
