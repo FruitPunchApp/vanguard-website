@@ -181,6 +181,17 @@
     .summary { flex: 1; min-width: 220px; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
     .summary .s1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; line-height: 1; }
     .summary .s2 { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem 1.5rem; border-top: 1px solid rgba(240,232,208,0.08); background: var(--navy); }
+    .share-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; letter-spacing: 0.04em; line-height: 1; }
+    .share-sub { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .share-sub strong { color: var(--cream); font-weight: 400; }
+    .share-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+    .share-btn { background: transparent; color: rgba(240,232,208,0.85); border: 1px solid rgba(240,232,208,0.25); padding: 0.55rem 0.9rem; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: color 0.2s, border-color 0.2s; }
+    .share-btn:hover { color: var(--cream); border-color: var(--orange); }
+    .share-btn.share-main { background: var(--orange); border-color: var(--orange); color: var(--cream); }
+    .share-btn:disabled { opacity: 0.35; cursor: default; }
+    .share-status { flex-basis: 100%; margin: 0; font-size: 0.78rem; color: rgba(240,232,208,0.85); min-height: 0; }
+    .share-status:empty { display: none; }
     .stage-bar .btn-primary, .stage-bar .btn-ghost { display: flex; align-items: center; justify-content: center; padding: 1.1rem 1.6rem; border-top: none; border-bottom: none; border-right: none; }
     .privacy { font-size: 0.7rem; color: rgba(240,232,208,0.62); font-weight: 300; line-height: 1.6; }
 
@@ -219,6 +230,9 @@
       .cfg-panel { padding: 1.5rem 1.25rem 2.5rem; }
       .cfg-stage { position: static; }
       .stage-bar .btn-primary, .stage-bar .btn-ghost { flex: 1 1 50%; }
+      .share-bar { padding: 1rem 1.25rem; }
+      .share-btns { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .share-btn.share-main { grid-column: 1 / -1; }
     }
     /* this page's footer has one more link (Configurator) than the others, so it stacks sooner (the row needs about 910px) */
     @media (max-width: 920px) {
@@ -234,6 +248,7 @@
     @media (pointer: coarse) {
       .nudge { width: 40px; height: 40px; font-size: 1.2rem; }
       .more-btn { min-height: 40px; }
+      .share-btn { min-height: 42px; }
       /* Sliders on touch screens: the page handles the finger itself (see "Sliders on touch screens" in the
          script), so a tap or a sideways drag anywhere along the slider works and an up/down swipe scrolls */
       .ctl { touch-action: pan-y; }
@@ -373,6 +388,20 @@
         </div>
         <button type="button" class="btn-ghost" id="download" disabled>Save Image</button>
         <a class="btn-primary" id="quote" href="/quote/?wheel=Torquent">Request a Quote</a>
+      </div>
+      <div class="share-bar" id="shareBar">
+        <div class="share-text">
+          <div class="share-title">Share your build</div>
+          <div class="share-sub">Post it and tag <strong>@vanguardwheelco</strong></div>
+        </div>
+        <div class="share-btns">
+          <button type="button" class="share-btn share-main" id="sharePic" disabled>Share Picture</button>
+          <button type="button" class="share-btn" id="copyCaption">Copy Caption</button>
+          <button type="button" class="share-btn" id="copyLink">Copy Link</button>
+          <a class="share-btn" id="shareFb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fvanguardwheelco.com%2Fconfigurator%2F" target="_blank" rel="noopener">Facebook</a>
+          <button type="button" class="share-btn" id="shareIg" disabled>Instagram</button>
+        </div>
+        <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
@@ -802,7 +831,7 @@
       state.placing = 0; state.tapped = []; state.tapToken = (state.tapToken || 0) + 1; state.fitting = false; state.pendingTap = null;
       canvas.classList.add('placing');
       $('fitStep').classList.add('locked'); $('fitStep').inert = true;
-      $('download').disabled = true;
+      $('download').disabled = $('sharePic').disabled = $('shareIg').disabled = true;
       $('skipTap').hidden = false;
       $('skipTap').textContent = 'Skip, place them for me';
       setHint('Tap the center of the front wheel', true);
@@ -814,7 +843,7 @@
       state.link = linked; $('link').checked = linked;
       canvas.classList.remove('placing');
       $('fitStep').classList.remove('locked'); $('fitStep').inert = false;
-      $('download').disabled = false;
+      $('download').disabled = $('sharePic').disabled = $('shareIg').disabled = false;
       $('skipTap').hidden = true;
       setActive(0);
       setHint(msg, false);
@@ -1411,29 +1440,125 @@
       if (c) q.finish = w.tint.label + ': ' + c.name;
       $('sum2').textContent = (c ? c.name + '  ·  ' : '') + 'From ' + w.price + ' / wheel';
       $('quote').href = '/quote/?' + new URLSearchParams(q).toString();
+      const link = shareLink();
+      $('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
     }
-    $('download').addEventListener('click', () => {
-      if (!state.photo) return;
+    // The finished picture, full size with the watermark. Made synchronously so a phone's share menu
+    // still counts as a response to the tap.
+    function makePicture() {
       render(true);
       const name = 'vanguard-' + state.wheel.toLowerCase() + '.jpg';
-      // made synchronously so the phone's share sheet still counts as a response to the tap
       const data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(data.length);
       for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
       draw();
       const blob = new Blob([bytes], { type: 'image/jpeg' });
-      if (window.gtag) gtag('event', 'configurator_download', { wheel: state.wheel });
-      const saveFile = () => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      };
       let file = null;
       try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { /* older browsers */ }
+      return { blob, file, name };
+    }
+    function saveFile(pic) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pic.blob); a.download = pic.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    const canShareFile = pic => !!(pic.file && navigator.canShare && navigator.canShare({ files: [pic.file] }));
+    $('download').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture();
+      if (window.gtag) gtag('event', 'configurator_download', { wheel: state.wheel });
       const phone = window.matchMedia('(pointer: coarse)').matches;
-      if (phone && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file] }).catch(err => { if (err && err.name !== 'AbortError') saveFile(); });
-      } else saveFile();
+      if (phone && canShareFile(pic)) {
+        navigator.share({ files: [pic.file] }).catch(err => { if (err && err.name !== 'AbortError') saveFile(pic); });
+      } else saveFile(pic);
+    });
+
+    /* ---------- Share your build ---------- */
+    // Share Picture sends the picture alone: iPhone Safari drops the picture if text goes with it, so the
+    // caption has its own Copy button. Facebook can only take a link, so it shares the configurator with the
+    // chosen wheel already picked. Instagram can't take anything from a website, so its button copies the
+    // caption and opens the share menu with the picture (on a computer: saves it and opens Instagram).
+    function shareLink() { return 'https://vanguardwheelco.com/configurator/?wheel=' + encodeURIComponent(state.wheel); }
+    function shareLine() {
+      const w = WHEELS.find(x => x.id === state.wheel), c = w.tint && state.colors[w.id];
+      const look = !c ? '' : /center/i.test(w.tint.label) ? ' with a ' + c.name + ' center' : ' in ' + c.name;
+      return 'Vanguard Wheel Co. ' + w.id + look + ' on my car. See them on yours:';
+    }
+    const caption = () => shareLine() + ' vanguardwheelco.com/configurator\n@vanguardwheelco #vanguardwheelco #forgedwheels';
+    let statusTimer = 0;
+    function shareStatus(msg) {
+      $('shareStatus').textContent = msg;
+      clearTimeout(statusTimer); statusTimer = setTimeout(() => { $('shareStatus').textContent = ''; }, 7000);
+    }
+    function copyText(text) {
+      const oldWay = () => new Promise((resolve, reject) => {         // older browsers, or when the newer way is refused
+        const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); } finally { t.remove(); }
+      });
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(oldWay);
+      return oldWay();
+    }
+    $('sharePic').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture();
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'picture', wheel: state.wheel });
+      const saved = () => { saveFile(pic); shareStatus('Picture saved. Post it on Instagram or Facebook and tag @vanguardwheelco.'); };
+      if (canShareFile(pic)) {
+        navigator.share({ files: [pic.file] })
+          .then(() => shareStatus('Shared. Tag @vanguardwheelco so we see it.'))
+          .catch(err => { if (err && err.name !== 'AbortError') saved(); });
+      } else saved();
+    });
+    $('copyCaption').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'caption', wheel: state.wheel });
+      copyText(caption()).then(() => shareStatus('Caption copied. Paste it into your post.'),
+                               () => shareStatus('Couldn\'t copy. Tag @vanguardwheelco in your post.'));
+    });
+    $('copyLink').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'link', wheel: state.wheel });
+      copyText(shareLink()).then(() => shareStatus('Link copied.'), () => shareStatus('Couldn\'t copy the link.'));
+    });
+    $('shareFb').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'facebook', wheel: state.wheel });
+    });
+    // iPhone Safari lets one tap do only so much: if copying the caption used up the tap, the share menu is
+    // refused, so the button asks for a second tap, which opens the share menu on its own.
+    let igSecondTap = false;
+    function igReset() { igSecondTap = false; $('shareIg').textContent = 'Instagram'; }
+    $('shareIg').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture(), second = igSecondTap;
+      if (window.gtag && !second) gtag('event', 'configurator_share', { method: 'instagram', wheel: state.wheel });
+      igReset();
+      // say what's happening straight away (the share menu covers the page); correct it if the copy fails
+      let copyOk = true;
+      const say = (withCaption, without) => shareStatus(copyOk ? withCaption : without);
+      const copying = second ? Promise.resolve() : copyText(caption());
+      copying.catch(() => { copyOk = false; });
+      if (canShareFile(pic)) {
+        const msg = () => say(second ? 'Choose Instagram, then paste the caption into your post.' : 'Caption copied. Choose Instagram, then paste it into your post.',
+                              'Choose Instagram and tag @vanguardwheelco. Copy Caption gives you a ready-made caption.');
+        msg(); copying.catch(msg);
+        navigator.share({ files: [pic.file] }).catch(err => {
+          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'NotAllowedError' && !second) {
+            igSecondTap = true; $('shareIg').textContent = 'Tap Again';
+            const m = () => say('Caption copied. Tap the button again, then choose Instagram.', 'Tap the button again, then choose Instagram.');
+            m(); copying.catch(m);
+          } else {
+            saveFile(pic);
+            const m = () => say('Picture saved and caption copied. Post it on Instagram and paste the caption.', 'Picture saved. Post it on Instagram and tag @vanguardwheelco.');
+            m(); copying.catch(m);
+          }
+        });
+      } else {
+        saveFile(pic);
+        window.open('https://www.instagram.com/', '_blank', 'noopener');
+        const m = () => say('Picture saved and caption copied. On Instagram, click Create, choose the picture and paste the caption.',
+                            'Picture saved. On Instagram, click Create and choose the picture. Copy Caption gives you a ready-made caption.');
+        m(); copying.catch(m);
+      }
     });
     $('quote').addEventListener('click', () => { if (window.gtag) gtag('event', 'configurator_quote', { wheel: state.wheel }); });
 
