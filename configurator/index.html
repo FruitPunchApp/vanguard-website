@@ -1313,7 +1313,7 @@
         ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R * 0.25, 0, Math.PI * 2); ctx.fillStyle = '#e8631a'; ctx.fill(); ctx.restore();
       }
-      if (forExport) watermark(W, H);
+      if (forExport && forExport !== 'clean') watermark(W, H);   // 'clean': no badge (the Instagram band names the wheel)
     }
     function watermark(W, H) {
       const pad = W * 0.018, fs = Math.max(14, W * 0.018);
@@ -1445,12 +1445,49 @@
     }
     // The finished picture, full size with the watermark. Made synchronously so a phone's share menu
     // still counts as a response to the tap.
-    function makePicture() {
-      render(true);
-      const name = 'vanguard-' + state.wheel.toLowerCase() + '.jpg';
-      const data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(data.length);
-      for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+    // Instagram picture: always 1080 x 1080, a shape Instagram's feed takes as it is. The whole photo sits on top
+    // with nothing cut off, and a navy band below names the wheel. The text stays inside the middle 810 px,
+    // which is the part Instagram's 3:4 profile grid shows.
+    function spacedText(c, text, cx, y, gap) {
+      const chars = [...text], ws = chars.map(ch => c.measureText(ch).width);
+      let x = cx - (ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+      c.textAlign = 'left';
+      chars.forEach((ch, i) => { c.fillText(ch, x, y); x += ws[i] + gap; });
+      c.textAlign = 'center';
+    }
+    function igPicture() {
+      render('clean');
+      const S = 1080, out = document.createElement('canvas'); out.width = out.height = S;
+      const c = out.getContext('2d'), pw = canvas.width, ph = canvas.height;
+      const band = Math.round(Math.min(360, Math.max(230, S - S * ph / pw))), area = S - band;
+      c.fillStyle = '#1a2230'; c.fillRect(0, 0, S, S);
+      const k = Math.min(S / pw, area / ph), w = pw * k, h = ph * k;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(canvas, (S - w) / 2, area - h, w, h);          // sits on the band; any spare room goes above
       draw();
+      c.fillStyle = '#e8631a'; c.fillRect(0, area, S, 6);
+      const mid = area + 3 + band / 2, title = state.wheel.toUpperCase();
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#e8631a'; c.font = '400 24px "Courier Prime", monospace';
+      spacedText(c, 'VANGUARD WHEEL CO.', S / 2, mid - 52, 10);
+      let fs = 84;
+      do { c.font = '800 ' + fs + 'px "Barlow Condensed", sans-serif'; } while (c.measureText(title).width > 760 && (fs -= 4) > 40);
+      c.fillStyle = '#f0e8d0'; c.fillText(title, S / 2, mid + 30);
+      c.fillStyle = 'rgba(240,232,208,0.7)'; c.font = '400 26px "Courier Prime", monospace';
+      c.fillText('@vanguardwheelco', S / 2, mid + 78);
+      return out;
+    }
+    if (document.fonts && document.fonts.load) {       // have the band's fonts ready before the first tap
+      document.fonts.load('800 84px "Barlow Condensed"').catch(() => {});
+      document.fonts.load('400 24px "Courier Prime"').catch(() => {});
+    }
+    function makePicture(kind) {
+      const ig = kind === 'ig', src = ig ? igPicture() : canvas;
+      if (!ig) render(true);
+      const name = 'vanguard-' + state.wheel.toLowerCase() + (ig ? '-instagram' : '') + '.jpg';
+      const data = atob(src.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(data.length);
+      for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+      if (!ig) draw();
       const blob = new Blob([bytes], { type: 'image/jpeg' });
       let file = null;
       try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { /* older browsers */ }
@@ -1528,7 +1565,7 @@
     function igReset() { igSecondTap = false; $('shareIg').textContent = 'Instagram'; }
     $('shareIg').addEventListener('click', () => {
       if (!state.photo) return;
-      const pic = makePicture(), second = igSecondTap;
+      const pic = makePicture('ig'), second = igSecondTap;
       if (window.gtag && !second) gtag('event', 'configurator_share', { method: 'instagram', wheel: state.wheel });
       igReset();
       // say what's happening straight away (the share menu covers the page); correct it if the copy fails
