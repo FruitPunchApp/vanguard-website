@@ -3,56 +3,67 @@
 
   <url>
     <loc>https://vanguardwheelco.com/</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
-    <loc>https://vanguardwheelco.com/brd</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-08-06</lastmod>
+    <loc>https://vanguardwheelco.com/brd/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://vanguardwheelco.com/sc1/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://vanguardwheelco.com/torquent/</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
     <loc>https://vanguardwheelco.com/taza</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
-    <loc>https://vanguardwheelco.com/pcc</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-08-06</lastmod>
+    <loc>https://vanguardwheelco.com/pcc/</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
-    <loc>https://vanguardwheelco.com/studio</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-08-06</lastmod>
+    <loc>https://vanguardwheelco.com/studio/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://vanguardwheelco.com/configurator/</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://vanguardwheelco.com/quote/</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
     <loc>https://vanguardwheelco.com/blog/post-1</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2025-11-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
     <loc>https://vanguardwheelco.com/blog/post-2</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2025-11-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+
+  <url>
+    <loc>https://vanguardwheelco.com/blog/post-3</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
   <url>
     <loc>https://vanguardwheelco.com/blog/post-4</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-11-25</lastmod>
-  </url>
-
-  <url>
-    <loc>https://vanguardwheelco.com/configurator</loc>
-    <changefreq>monthly</changefreq>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
 
 </urlset>
