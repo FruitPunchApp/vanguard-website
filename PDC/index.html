@@ -33,11 +33,17 @@
     "brand": {
       "@type": "Brand",
       "name": "Vanguard Wheel Co."
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": "https://vanguardwheelco.com/taza",
+      "price": "836",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/MadeToOrder",
+      "itemCondition": "https://schema.org/NewCondition"
     }
   }
   </script>
-  <!-- NOTE: no "offers" block included since pricing is inquiry-based, not fixed —
-       adding a fake price would misrepresent the product to search engines. -->
 
   <style>
     :root {
@@ -141,7 +147,8 @@
       .content-section.dark .content-inner { padding: 3rem 1.25rem; }
       .applications-section { padding: 3rem 1.25rem; }
       .cta-section { padding: 3.5rem 1.25rem; }
-      .cta-links { flex-direction: column; align-items: center; }
+      .cta-price { font-family: 'Courier Prime', monospace; font-size: 1rem; letter-spacing: 0.05em; color: rgba(240,232,208,0.85); margin-bottom: 1.75rem; position: relative; z-index: 2; }
+    .cta-links { flex-direction: column; align-items: center; }
       .cta-links a { width: 100%; max-width: 320px; text-align: center; }
       .app-grid { grid-template-columns: 1fr !important; }
       .article-body { padding: 3rem 1.25rem; }
@@ -332,6 +339,7 @@
       </svg></div>
     <p class="cta-eyebrow">Commission Yours</p>
     <h2 class="cta-heading">Ready to spec<br>your Taza?</h2>
+    <p class="cta-price">Starting at $836 / wheel</p>
     <div class="cta-links">
       <a href="https://www.instagram.com/vanguardwheelco" class="btn-primary" target="_blank" rel="noopener">Instagram</a>
       <a href="mailto:info@vanguardwheelco.com" class="btn-primary" style="background-color:var(--cream);color:var(--navy);">Send an Email</a>

@@ -33,10 +33,17 @@
     "brand": {
       "@type": "Brand",
       "name": "Vanguard Wheel Co."
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": "https://vanguardwheelco.com/sc1/",
+      "price": "1134",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/MadeToOrder",
+      "itemCondition": "https://schema.org/NewCondition"
     }
   }
   </script>
-  <!-- NOTE: no "offers" block, same as your BRD page — pricing is inquiry-based. -->
 
   <style>
     :root {
@@ -170,6 +177,7 @@
     .cta-flame svg { width: 100%; height: 100%; }
     .cta-eyebrow { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--orange); margin-bottom: 1rem; }
     .cta-heading { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; text-transform: uppercase; color: var(--cream); line-height: 0.9; margin-bottom: 1.5rem; }
+    .cta-price { font-family: 'Courier Prime', monospace; font-size: 1rem; letter-spacing: 0.05em; color: rgba(240,232,208,0.85); margin-bottom: 1.75rem; position: relative; z-index: 2; }
     .cta-links { display: flex; gap: 0; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2; }
 
        /* MOBILE */
@@ -321,6 +329,7 @@
       </svg></div>
     <p class="cta-eyebrow">Commission Yours</p>
     <h2 class="cta-heading">Ready to spec<br>your SC1?</h2>
+    <p class="cta-price">Starting at $1,134 / wheel</p>
     <div class="cta-links">
       <a href="https://www.instagram.com/vanguardwheelco" class="btn-primary" target="_blank" rel="noopener">Instagram</a>
       <a href="mailto:info@vanguardwheelco.com" class="btn-primary" style="background-color:var(--cream);color:var(--navy);">Send an Email</a>
