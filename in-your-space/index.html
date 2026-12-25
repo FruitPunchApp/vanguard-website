@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XYVJ3RYYLT"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XYVJ3RYYLT');</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View in Your Space | Life-Size Wheels in AR | Vanguard Wheel Co.</title>
+  <meta name="description" content="Spin BRD, SC1, Torquent and Taza forged wheels in 3D, pick a finish, and see them life-size beside your car with your phone's camera." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://vanguardwheelco.com/in-your-space/" />
+  <meta property="og:title" content="View in Your Space | Vanguard Wheel Co." />
+  <meta property="og:description" content="See Vanguard forged wheels life-size, right where you are." />
+  <meta property="og:image" content="https://vanguardwheelco.com/images/Logo_full_size.png" />
+  <meta property="og:url" content="https://vanguardwheelco.com/in-your-space/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vanguard Wheel Co." />
+  <meta property="og:image:alt" content="Vanguard Wheel Co. logo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="https://vanguardwheelco.com/images/Logo_60px.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Barlow:wght@300;400;500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="preload" href="/in-your-space/lib/model-viewer.min.js" as="script" crossorigin>
+
+  <style>
+    :root {
+      --navy:#263040; --navy-dk:#1a2230; --orange:#e8631a; --orange-lt:#f07840;
+      --cream:#f0e8d0; --cream-dk:#e4dcc4; --ink:#1a1f28; --white:#faf7ef;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Barlow', sans-serif; background-color: var(--navy-dk); color: var(--cream); overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    /* HEADER (same as the homepage) */
+    header { background-color: var(--navy); position: sticky; top: 0; z-index: 200; }
+    .header-inner { display: flex; align-items: stretch; max-width: 100%; height: 56px; }
+    .header-brand {
+      background-color: var(--cream);
+      display: flex;
+      align-items: center;
+      padding: 0 3rem 0 1.5rem;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+      flex-shrink: 0;
+      gap: 0.75rem;
+    }
+    .header-brand a { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+    .header-brand img { height: 0px; width: auto; }
+    .header-wordmark { display: flex; flex-direction: column; line-height: 1; }
+    .header-wordmark .wm-vanguard { font-family: 'Barlow Condensed', sans-serif; font-size: 1.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+    .header-wordmark .wm-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 400; letter-spacing: 0.3em; text-transform: uppercase; color: var(--orange); }
+    .header-nav { display: flex; align-items: center; gap: 0; margin-left: auto; padding-right: 1rem; }
+    .header-nav a { color: rgba(240,232,208,0.6); font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; padding: 0 1.25rem; height: 56px; display: flex; align-items: center; transition: color 0.2s, background 0.2s; border-left: 1px solid rgba(240,232,208,0.07); }
+    .header-nav a:hover, .header-nav a.active { color: var(--cream); background: rgba(232,99,26,0.12); }
+    .header-ref { font-family: 'Courier Prime', monospace; font-size: 0.55rem; color: rgba(240,232,208,0.2); letter-spacing: 0.15em; padding: 0 1.25rem; display: flex; align-items: center; border-left: 1px solid rgba(240,232,208,0.07); user-select: none; }
+    .menu-toggle { display: none; background: none; border: none; color: var(--cream); font-size: 1.4rem; cursor: pointer; padding: 0 1rem; height: 56px; align-items: center; }
+    /* header on smaller screens: same switch points as the homepage */
+    @media (max-width: 1220px) {
+      .header-ref { display: none; }
+      .header-nav a { padding: 0 0.8rem; letter-spacing: 0.12em; }
+    }
+    @media (max-width: 940px) {
+      .header-nav { display: none; }
+      .menu-toggle { display: flex; }
+      .header-nav.open { display: flex; flex-direction: column; position: absolute; top: 56px; left: 0; width: 100%; background: var(--navy); border-top: 1px solid rgba(240,232,208,0.08); z-index: 300; }
+      .header-nav.open a { height: auto; padding: 1rem 1.5rem; border-left: none; border-bottom: 1px solid rgba(240,232,208,0.06); }
+    }
+    .marquee-strip { background-color: var(--orange); overflow: hidden; white-space: nowrap; padding: 0.6rem 0; }
+    .marquee-track { display: inline-flex; animation: marquee 35s linear infinite; }
+    .marquee-track span { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--cream); padding: 0 2rem; }
+    .marquee-track .dot { opacity: 0.45; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .btn-primary { background-color: var(--orange); color: var(--cream); border: none; padding: 0.85rem 1.6rem; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; display: inline-block; transition: background-color 0.2s; text-align: center; }
+    .btn-primary:hover { background-color: var(--orange-lt); }
+    .btn-primary[disabled] { opacity: 0.35; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: rgba(240,232,208,0.7); border: 1px solid rgba(240,232,208,0.25); padding: 0.85rem 1.6rem; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; display: inline-block; transition: color 0.2s, border-color 0.2s; text-align: center; }
+    .btn-ghost:hover { color: var(--cream); border-color: rgba(240,232,208,0.6); }
+    .btn-ghost[disabled] { opacity: 0.35; cursor: not-allowed; }
+    .section-label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--orange); margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.75rem; }
+    .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--orange); opacity: 0.4; }
+    .breadcrumb { padding: 1rem 4rem; font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--orange); background: var(--navy); border-bottom: 1px solid rgba(240,232,208,0.08); }
+    .breadcrumb a { color: rgba(240,232,208,0.3); transition: color 0.2s; }
+    .breadcrumb a:hover { color: var(--orange); }
+    .breadcrumb span { color: rgba(240,232,208,0.2); margin: 0 0.5rem; }
+
+    /* INTRO (as on the configurator) */
+    .ar-intro { background: var(--navy); padding: 2.5rem 4rem 2rem; border-bottom: 1px solid rgba(240,232,208,0.08); }
+    .ar-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 0.88; color: var(--cream); }
+    .ar-title em { font-style: normal; color: var(--orange); }
+    .ar-lede { max-width: 620px; margin-top: 1.25rem; font-weight: 300; line-height: 1.8; color: rgba(240,232,208,0.65); font-size: 0.95rem; }
+
+    /* LAYOUT (as on the configurator): choices on the left, the 3D wheel on the right */
+    .ar { display: grid; grid-template-columns: 360px 1fr; min-height: 70vh; }
+    .ar-panel { background: var(--navy); border-right: 1px solid rgba(240,232,208,0.08); padding: 2rem 1.75rem 3rem; display: flex; flex-direction: column; gap: 2.25rem; }
+    .step-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; color: var(--orange); font-size: 0.8rem; letter-spacing: 0.2em; }
+    .step h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; line-height: 1; margin: 0.2rem 0 1rem; color: var(--cream); }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+    .wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .wheel-opt { background: var(--navy-dk); border: 1px solid rgba(240,232,208,0.08); padding: 0.7rem 0.6rem 0.75rem; cursor: pointer; text-align: left; color: var(--cream); transition: border-color 0.2s, transform 0.2s; font: inherit; position: relative; }
+    .wheel-opt:hover { transform: translateY(-2px); border-color: rgba(232,99,26,0.5); }
+    .wheel-opt[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+    .wheel-opt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; margin-bottom: 0.5rem; }
+    .wheel-opt .wn { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1; }
+    .wheel-opt .wp { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.25rem; }
+    .wheel-opt .wp b { color: var(--orange); font-weight: 400; }
+
+    /* colour choice under the wheels (BRD inserts and metal, Torquent centre), as on the configurator */
+    .color-pick { margin-top: 1rem; }
+    .color-pick[hidden] { display: none; }
+    .cp-group + .cp-group { margin-top: 1rem; }
+    .cp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
+    .cp-head output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--cream); text-align: right; }
+    .cp-swatches { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+    .cp-swatches button, .cp-custom { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(240,232,208,0.25); padding: 0; cursor: pointer; position: relative; }
+    .cp-swatches button[aria-pressed="true"], .cp-custom.on { border-color: var(--orange); box-shadow: 0 0 0 2px var(--navy), 0 0 0 4px var(--orange); }
+    .cp-custom { display: inline-block; overflow: hidden; background: conic-gradient(#e33, #ec3, #3c5, #3cd, #36e, #c3e, #e33); }
+    .cp-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+
+    /* step 2: the AR button on phones, a QR code on computers. Small print as the configurator's tips */
+    .ar-go { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1.1rem 1.6rem; }
+    .ar-go svg { width: 18px; height: 18px; flex: none; }
+    .note { margin-top: 0.75rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); line-height: 1.6; font-weight: 300; }
+    .qr-wrap { display: flex; gap: 1rem; align-items: center; }
+    .qr { width: 132px; height: 132px; flex: none; background: #fff; padding: 6px; }
+    .qr svg { display: block; width: 100%; height: 100%; }
+    .qr-wrap .note { margin-top: 0; }
+    .ar-msg { margin-top: 0.75rem; font-size: 0.78rem; color: rgba(240,232,208,0.85); }
+    .ar-msg:empty { display: none; }
+    [hidden] { display: none !important; }
+
+    /* STAGE (as on the configurator) */
+    .ar-stage { background: var(--navy-dk); display: flex; flex-direction: column; min-width: 0; position: sticky; top: 56px; height: calc(100vh - 56px); align-self: start; }
+    .stage-wrap { flex: 1; position: relative; min-height: 0; }
+    model-viewer { width: 100%; height: 100%; display: block; background: transparent; --poster-color: transparent; --progress-bar-color: var(--orange); --progress-bar-height: 3px; }
+    model-viewer:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+    .stage-hint { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); background: rgba(26,34,48,0.85); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.45rem 0.9rem; color: rgba(240,232,208,0.7); pointer-events: none; white-space: nowrap; }
+    .stage-bar { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; border-top: 1px solid rgba(240,232,208,0.08); background: var(--navy); }
+    .summary { flex: 1; min-width: 220px; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .summary .s1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; line-height: 1; }
+    .summary .s2 { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .stage-bar .btn-primary, .stage-bar .btn-ghost { display: flex; align-items: center; justify-content: center; padding: 1.1rem 1.6rem; border-top: none; border-bottom: none; border-right: none; }
+
+    footer { background-color: var(--navy); }
+    .footer-inner { display: flex; align-items: stretch; justify-content: space-between; }
+    .footer-brand { background: var(--cream); clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 100%, 0 100%); padding: 1.75rem 3.5rem 1.75rem 1.75rem; display: flex; flex-direction: column; justify-content: center; }
+    .footer-brand .wm-vanguard { font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; color: var(--navy); }
+    .footer-brand .wm-sub { font-family: 'Barlow Condensed', sans-serif; font-size: 0.55rem; font-weight: 400; letter-spacing: 0.4em; text-transform: uppercase; color: var(--orange); }
+    .footer-nav { display: flex; align-items: center; }
+    .footer-nav a { color: rgba(240,232,208,0.4); font-family: 'Barlow Condensed', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; padding: 0 1.25rem; height: 100%; display: flex; align-items: center; border-left: 1px solid rgba(240,232,208,0.07); transition: color 0.2s; }
+    .footer-nav a:hover { color: var(--cream); }
+    .footer-copy { font-family: 'Courier Prime', monospace; font-size: 0.55rem; letter-spacing: 0.15em; color: rgba(240,232,208,0.2); padding: 0 1.75rem; display: flex; align-items: center; border-left: 1px solid rgba(240,232,208,0.07); }
+
+    @media (max-width: 960px) {
+      /* phone: the 3D wheel first, then the steps (as the configurator puts its photo first) */
+      .ar { grid-template-columns: 1fr; }
+      .ar-panel { display: contents; }
+      .ar-panel > .step { background: var(--navy); padding: 1.5rem 1.25rem; }
+      .ar-panel > .step + .step { border-top: 1px solid rgba(240,232,208,0.08); }
+      .ar-panel { border-right: none; border-bottom: 1px solid rgba(240,232,208,0.08); }
+      .ar-stage { order: -1; position: static; height: auto; }
+      .stage-wrap { flex: none; height: min(86vw, 56vh); }   /* fixed height: the column has none of its own here */
+      .wheel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* equal columns even when a name is long */
+      .wheel-opt { padding: 0.45rem 0.3rem 0.5rem; }
+      .wheel-opt .wn { font-size: clamp(0.6rem, 3vw, 1rem); white-space: nowrap; overflow: hidden; }
+      .wheel-opt .wp { display: none; }
+    }
+    @media (max-width: 768px) {
+      .breadcrumb { padding: 0.85rem 1.5rem; }
+      .ar-intro { padding: 2.25rem 1.5rem 1.75rem; }
+      .ar-panel { padding: 1.5rem 1.25rem 2.5rem; }
+      .stage-bar .btn-primary, .stage-bar .btn-ghost { flex: 1 1 50%; }
+    }
+    /* this footer has one more link (Configurator) than most pages', so it stacks sooner (the row needs about 910px), as on the configurator */
+    @media (max-width: 920px) {
+      .footer-inner { flex-direction: column; }
+      .footer-brand { clip-path: none; padding: 1.5rem; }
+      .footer-nav { flex-wrap: wrap; padding: 1rem; border-top: 1px solid rgba(240,232,208,0.07); }
+      .footer-nav a { border-left: none; height: auto; padding: 0.5rem 0.75rem; }
+      .footer-copy { padding: 1rem 1.5rem; border-left: none; border-top: 1px solid rgba(240,232,208,0.07); }
+    }
+    /* no double-tap zoom when buttons are tapped quickly */
+    button, a, label, input, select, .wheel-opt { touch-action: manipulation; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vanguardwheelco.com/" },
+      { "@type": "ListItem", "position": 2, "name": "In Your Space", "item": "https://vanguardwheelco.com/in-your-space/" }
+    ]
+  }
+  </script>
+  <script>self.ModelViewerElement = { meshoptDecoderLocation: '/in-your-space/lib/meshopt-on.js' };   // the models are compressed</script>
+  <script type="module" src="/in-your-space/lib/model-viewer.min.js"></script>
+  <script src="/in-your-space/lib/qrcode.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-brand">
+        <a href="https://vanguardwheelco.com">
+          <img src="https://vanguardwheelco.com/images/Logo_60px.png" alt="Vanguard Wheel Co.">
+          <div class="header-wordmark">
+            <span class="wm-vanguard">Vanguard</span>
+            <span class="wm-sub">Wheel Co.</span>
+          </div>
+        </a>
+      </div>
+      <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">☰</button>
+      <nav class="header-nav" id="site-nav" aria-label="Main navigation">
+        <a href="https://vanguardwheelco.com">Home</a>
+        <a href="/#designs">Designs</a>
+        <a href="/configurator/">Configurator</a>
+        <a href="/#custom">The Studio</a>
+        <a href="/#blog">Journal</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <span class="header-ref">VWC — 001</span>
+    </div>
+  </header>
+  <div class="marquee-strip" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Life-Size</span><span class="dot">✦</span><span>In Your Space</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span><span>Life-Size</span><span class="dot">✦</span><span>In Your Space</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span>
+    </div>
+  </div>
+  <div class="breadcrumb"><a href="/">Home</a><span>/</span>In Your Space</div>
+
+  <section class="ar-intro">
+    <p class="section-label">View in Your Space</p>
+    <h1 class="ar-title">Life-size,<br><em>right</em> where you are.</h1>
+    <p class="ar-lede">Spin any Vanguard design in 3D and pick a finish. Then, on your phone, tap View in Your Space to stand the wheel at its real size on the ground beside your car, and walk around it.</p>
+  </section>
+
+  <main class="ar">
+    <aside class="ar-panel">
+      <section class="step" id="wheelStep">
+        <div class="step-num">01</div>
+        <h2>Pick a Wheel</h2>
+        <div class="wheel-grid" id="wheelGrid"></div>
+        <div class="color-pick" id="colorPick"></div>
+      </section>
+
+      <section class="step" id="arStep">
+        <div class="step-num">02</div>
+        <h2>See It Life-Size</h2>
+        <div id="arPhone" hidden>
+          <button type="button" class="btn-primary ar-go" id="arBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+            View in Your Space
+          </button>
+          <p class="note">Your camera opens. Point it at the ground beside your car and the wheel appears at its real size. Walk around it to see it from every side.</p>
+          <p class="note" id="arAndroidNote" hidden>On this phone the life-size view shows the wheel in its standard finish.</p>
+        </div>
+        <div id="arDesktop">
+          <div class="qr-wrap">
+            <div class="qr" id="qr" role="img" aria-label="QR code that opens this page on your phone"></div>
+            <p class="note">Scan with your phone's camera to open this page there, then tap View in Your Space.</p>
+          </div>
+        </div>
+        <p class="ar-msg" id="arMsg" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <section class="ar-stage" aria-label="3D view">
+      <div class="stage-wrap">
+        <model-viewer id="viewer" src="/in-your-space/models/brd.glb" poster="/configurator/wheels/brd-face.webp" alt="3D model of the BRD forged wheel"
+          camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" interaction-prompt="none"
+          camera-orbit="-25deg 82deg 115%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto" field-of-view="28deg"
+          shadow-intensity="1" shadow-softness="0.8" exposure="1.05"
+          ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
+          <span slot="ar-button"></span>
+        </model-viewer>
+        <div class="stage-hint" id="hint">Drag to spin · Scroll to zoom</div>
+      </div>
+      <div class="stage-bar">
+        <div class="summary" aria-live="polite">
+          <div class="s1" id="nowName">BRD</div>
+          <div class="s2" id="nowFinish"></div>
+        </div>
+        <a class="btn-ghost" id="toCfg" href="/configurator/?wheel=BRD">Try It on Your Car</a>
+        <a class="btn-primary" id="toQuote" href="/quote/?wheel=BRD&amp;src=in-your-space">Request a Quote</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="wm-vanguard">Vanguard</span><span class="wm-sub">Wheel Co.</span></div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/">Home</a><a href="/#designs">Designs</a><a href="/configurator/">Configurator</a><a href="/#blog">Journal</a><a href="/#about">About</a><a href="/#contact">Contact</a>
+      </nav>
+      <span class="footer-copy">© 2026 Vanguard Wheel Co.</span>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    /* ---------- Menu ---------- */
+    const toggle = document.querySelector('.menu-toggle'), nav = document.getElementById('site-nav');
+    toggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen);
+      toggle.textContent = isOpen ? '✕' : '☰';
+    });
+
+    const $ = id => document.getElementById(id);
+    const FACE = '/configurator/wheels/', MODELS = '/in-your-space/models/';
+    // Finishes: [name, colour, metalness, roughness]. The models name their recolourable parts
+    // 'metal' and 'insert' (BRD) and 'center' (Torquent). Same choices as the configurator.
+    const BRD_INSERTS = [['Black', '#2c2c2e'], ['Bronze', '#967f50'], ['Silver', '#d2d2d4'], ['Gunmetal', '#6e7176'], ['Gold', '#d8b25a']];
+    const BRD_METAL = [['Silver', '#d2d2d4', 1, 0.3], ['Gold', '#d8b25a', 1, 0.28], ['Black', '#2c2c2e', 0.6, 0.35]];
+    const TORQUENT_CENTERS = [['White', '#f4f2ec'], ['Black', '#2b2b2d'], ['Gunmetal', '#5f6368'], ['Red', '#b3262d'], ['Blue', '#2a4f86'], ['Green', '#2f5a3e'], ['Gold', '#c9a24a']];
+    const WHEELS = [
+      { id: 'BRD', price: '$836', model: 'brd', parts: [
+          { key: 'insert', material: 'insert', label: 'Insert color', short: 'inserts', colors: BRD_INSERTS, metal: 0.3, rough: 0.5 },
+          { key: 'metal',  material: 'metal',  label: 'Metal finish', short: 'metal',   colors: BRD_METAL, custom: false } ] },
+      { id: 'SC1', price: '$1,134', model: 'sc1' },
+      { id: 'Torquent', price: '$1,134', model: 'torquent', parts: [
+          { key: 'center', material: 'center', label: 'Center color', short: 'center', colors: TORQUENT_CENTERS, metal: 0, rough: 0.3 } ] },
+      { id: 'Taza', price: '$836', model: 'taza' }
+    ];
+    const looks = {};                       // 'BRD.insert' -> { name, hex, metal, rough, custom }
+    WHEELS.forEach(w => (w.parts || []).forEach(p => { const c = p.colors[0]; looks[w.id + '.' + p.key] = { name: c[0], hex: c[1], metal: c[2] ?? p.metal, rough: c[3] ?? p.rough }; }));
+
+    const viewer = $('viewer');
+    let wheel = WHEELS[0];
+    const pre = new URLSearchParams(location.search).get('wheel');
+    if (pre) wheel = WHEELS.find(w => w.id.toLowerCase() === pre.toLowerCase()) || wheel;
+
+    function finishText(w) {
+      return (w.parts || []).map(p => { const l = looks[w.id + '.' + p.key]; return l.name + ' ' + p.short; }).join(', ');
+    }
+
+    /* ---------- the 3D model ---------- */
+    function applyLook() {
+      const m = viewer.model; if (!m) return;
+      (wheel.parts || []).forEach(p => {
+        const mat = m.getMaterialByName(p.material), l = looks[wheel.id + '.' + p.key];
+        if (!mat || !l) return;
+        const pbr = mat.pbrMetallicRoughness;
+        pbr.setBaseColorFactor(l.hex);
+        pbr.setMetallicFactor(l.metal); pbr.setRoughnessFactor(l.rough);
+      });
+    }
+    viewer.addEventListener('load', () => { applyLook(); setTimeout(() => checkAR(true), 50); });
+
+    function showWheel(w, first) {
+      wheel = w;
+      if (!first) {
+        viewer.poster = FACE + w.model + '-face.webp';
+        viewer.src = MODELS + w.model + '.glb';
+        viewer.alt = '3D model of the ' + w.id + ' forged wheel';
+      }
+      document.querySelectorAll('.wheel-opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === w.id));
+      $('nowName').textContent = w.id;
+      buildColors(); updateText();
+      const u = new URL(location.href); u.searchParams.set('wheel', w.id); history.replaceState(null, '', u);
+      drawQR();
+      if (!first && window.gtag) gtag('event', 'in_your_space_wheel', { wheel: w.id });
+    }
+
+    /* ---------- step 1: designs ---------- */
+    WHEELS.forEach(w => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'wheel-opt'; b.dataset.id = w.id; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<img src="' + FACE + w.model + '-face.webp" alt="" loading="lazy"><div class="wn">' + w.id + '</div><div class="wp">From <b>' + w.price + '</b> / wheel</div>';
+      b.addEventListener('click', () => { if (wheel !== w) showWheel(w); });
+      $('wheelGrid').appendChild(b);
+    });
+
+    /* ---------- step 2: finishes ---------- */
+    function buildColors() {
+      const box = $('colorPick'); box.innerHTML = '';
+      box.hidden = !wheel.parts;          // SC1 and Taza come in one finish: no colour choice, as on the configurator
+      if (!wheel.parts) return;
+      wheel.parts.forEach(part => {
+        const key = wheel.id + '.' + part.key, cur = looks[key];
+        const g = document.createElement('div'); g.className = 'cp-group';
+        const head = document.createElement('div'); head.className = 'cp-head';
+        const lab = document.createElement('span'); lab.textContent = part.label;
+        const out = document.createElement('output'); out.textContent = cur.name;
+        head.append(lab, out);
+        const sw = document.createElement('div'); sw.className = 'cp-swatches'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', part.label);
+        part.colors.forEach(([name, hex, metal, rough]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.title = name; b.setAttribute('aria-label', part.label + ': ' + name);
+          b.style.background = hex; b.setAttribute('aria-pressed', !cur.custom && cur.name === name);
+          b.addEventListener('click', () => { looks[key] = { name, hex, metal: metal ?? part.metal, rough: rough ?? part.rough }; buildColors(); updateText(); applyLook(); });
+          sw.appendChild(b);
+        });
+        if (part.custom !== false) {
+          const l = document.createElement('label'), inp = document.createElement('input');
+          l.className = 'cp-custom' + (cur.custom ? ' on' : ''); l.title = 'Custom color';
+          inp.type = 'color'; inp.value = cur.custom ? cur.hex : '#808080'; inp.setAttribute('aria-label', part.label + ': custom color');
+          inp.addEventListener('input', () => {
+            looks[key] = { name: 'Custom ' + inp.value.toUpperCase(), hex: inp.value, metal: part.metal, rough: part.rough, custom: true };
+            out.textContent = looks[key].name; l.classList.add('on');
+            sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false));
+            updateText(); applyLook();
+          });
+          l.appendChild(inp); sw.appendChild(l);
+        }
+        g.append(head, sw); box.appendChild(g);
+      });
+    }
+    function updateText() {
+      const f = finishText(wheel);
+      // as the configurator's summary: "Black inserts  ·  Silver metal  ·  From $836 / wheel"
+      $('nowFinish').textContent = (wheel.parts || []).map(p => looks[wheel.id + '.' + p.key].name + ' ' + p.short + '  ·  ').join('') + 'From ' + wheel.price + ' / wheel';
+      $('toCfg').href = '/configurator/?wheel=' + encodeURIComponent(wheel.id);
+      const q = new URLSearchParams({ wheel: wheel.id, src: 'in-your-space' }); if (f) q.set('finish', f);
+      $('toQuote').href = '/quote/?' + q;
+      $('arAndroidNote').hidden = !(androidHandOff && !isStandard(wheel));
+    }
+
+    /* ---------- step 3: AR on phones, a QR code on computers ---------- */
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat/i.test(navigator.userAgent);
+    // `settled`: the model has loaded, so the viewer has finished working out whether this device can do AR
+    function checkAR(settled) {
+      const can = viewer.canActivateAR;
+      $('arPhone').hidden = !can;
+      $('arDesktop').hidden = can || isIOS || isAndroid;
+      if (can) $('arMsg').textContent = '';
+      else if (!settled) return;
+      else if ((isIOS || isAndroid) && inApp) $('arMsg').textContent = 'To see it in your space, open this page in ' + (isIOS ? 'Safari' : 'Chrome') + ' (use the ••• menu above).';
+      else if (isIOS) $('arMsg').textContent = 'Open this page in Safari to see it in your space.';
+      else if (isAndroid) $('arMsg').textContent = 'This phone can\u2019t show it in your space, but you can still spin it here.';
+    }
+    // Android phones without built-in browser AR hand the model to Google's viewer, which can't read compressed
+    // models. They get a plain copy (models/<w>-android.glb), shown in the standard finish.
+    let androidHandOff = isAndroid;
+    if (isAndroid && navigator.xr && navigator.xr.isSessionSupported)
+      navigator.xr.isSessionSupported('immersive-ar').then(ok => { androidHandOff = !ok; updateText(); }).catch(() => {});
+    function isStandard(w) { return (w.parts || []).every(p => { const l = looks[w.id + '.' + p.key]; return !l.custom && l.name === p.colors[0][0]; }); }
+
+    $('arBtn').addEventListener('click', () => {
+      $('arMsg').textContent = isIOS ? 'Getting ' + wheel.id + ' ready\u2026' : '';
+      if (window.gtag) gtag('event', 'in_your_space_ar', { wheel: wheel.id, finish: finishText(wheel) || 'standard' });
+      if (androidHandOff) {   // the viewer reads the address as AR starts, so swap it in for that moment only
+        const shown = viewer.src;
+        viewer.src = MODELS + wheel.model + '-android.glb';
+        viewer.activateAR();
+        viewer.src = shown;
+      } else viewer.activateAR();
+      setTimeout(() => { if ($('arMsg').textContent.startsWith('Getting')) $('arMsg').textContent = ''; }, 6000);
+    });
+    viewer.addEventListener('ar-status', e => {
+      if (e.detail.status === 'failed') $('arMsg').textContent = 'Couldn\u2019t open the camera view. Check that this browser can use your camera and try again.';
+      if (e.detail.status === 'session-started') $('arMsg').textContent = '';
+    });
+
+    function drawQR() {
+      if (!window.qrcode) return;
+      const u = new URL('https://vanguardwheelco.com/in-your-space/'); u.searchParams.set('wheel', wheel.id);
+      const qr = qrcode(0, 'M'); qr.addData(u.toString()); qr.make();
+      $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }
+    window.addEventListener('load', drawQR);
+
+    $('hint').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to spin · Pinch to zoom' : 'Drag to spin · Scroll to zoom';
+    if (wheel !== WHEELS[0]) { viewer.poster = FACE + wheel.model + '-face.webp'; viewer.src = MODELS + wheel.model + '.glb'; viewer.alt = '3D model of the ' + wheel.id + ' forged wheel'; }
+    showWheel(wheel, true);
+    customElements.whenDefined('model-viewer').then(() => setTimeout(checkAR, 300));
+  })();
+  </script>
+</body>
+</html>

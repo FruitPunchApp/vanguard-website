@@ -10,6 +10,7 @@
 /studio/cc1     /PCC/index.html     200
 /studio         /studio/index.html  200
 /configurator   /configurator/index.html  200
+/in-your-space  /in-your-space/index.html  200
 
 # Blog
 /blog           /                   301

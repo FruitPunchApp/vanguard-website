@@ -110,6 +110,8 @@
     .color-pick { margin-top: 1rem; }
     .color-pick[hidden] { display: none; }
     .cp-group + .cp-group { margin-top: 1rem; }
+    .ar-link { display: inline-block; margin-top: 1.25rem; font-family: 'Courier Prime', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); text-decoration: none; border-bottom: 1px solid rgba(232,99,26,0.4); padding-bottom: 2px; }
+    .ar-link:hover { border-bottom-color: var(--orange); }
     .cp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem; }
     .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     .cp-head output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--cream); text-align: right; }
@@ -361,6 +363,7 @@
         <h2>Pick a Wheel</h2>
         <div class="wheel-grid" id="wheelGrid"></div>
         <div class="color-pick" id="colorPick" hidden></div>
+        <a class="ar-link" id="arLink" href="/in-your-space/?wheel=Torquent">See it life-size in your space →</a>
       </section>
 
     </aside>
@@ -1509,6 +1512,7 @@
       if (ls.length) q.finish = ls.map(l => l.c.name + ' ' + l.t.short).join(', ');   // e.g. "Black inserts, Silver metal"
       $('sum2').textContent = ls.map(l => l.c.name + ' ' + l.t.short + '  ·  ').join('') + 'From ' + w.price + ' / wheel';
       $('quote').href = '/quote/?' + new URLSearchParams(q).toString();
+      $('arLink').href = '/in-your-space/?wheel=' + encodeURIComponent(w.id);
       const link = shareLink();
       $('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
     }
