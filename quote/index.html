@@ -314,7 +314,7 @@
     });
     if (params.get('src') === 'configurator') {
       const notes = document.getElementById('notes');
-      const finish = (params.get('finish') || '').slice(0, 80);   // e.g. "Wheel color: Bronze" or "Center color: Red"
+      const finish = (params.get('finish') || '').slice(0, 80);   // e.g. "Black inserts, Silver metal" or "Red center" (older links: "Center color: Red")
       if (notes && !notes.value) notes.value = 'Came from the online wheel configurator. ';
       // the colour picked in the configurator goes in the form's own Finish / Color field
       const finEl = document.getElementById('finish');

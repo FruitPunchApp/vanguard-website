@@ -109,6 +109,7 @@
     /* colour choice under the wheels (BRD wheel colour, Torquent centre colour) */
     .color-pick { margin-top: 1rem; }
     .color-pick[hidden] { display: none; }
+    .cp-group + .cp-group { margin-top: 1rem; }
     .cp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem; }
     .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     .cp-head output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--cream); text-align: right; }
@@ -359,10 +360,7 @@
         <div class="step-num">02</div>
         <h2>Pick a Wheel</h2>
         <div class="wheel-grid" id="wheelGrid"></div>
-        <div class="color-pick" id="colorPick" hidden>
-          <div class="cp-head"><span id="cpLabel">Wheel color</span><output id="cpName"></output></div>
-          <div class="cp-swatches" id="cpSwatches" role="group" aria-label="Color"></div>
-        </div>
+        <div class="color-pick" id="colorPick" hidden></div>
       </section>
 
     </aside>
@@ -664,16 +662,20 @@
     const WHEEL_DIR = location.protocol === 'file:' ? 'wheels/' : '/configurator/wheels/';
     // Colour choices: [name, swatch colour]. '' = the colour as rendered. Edit freely.
     // The swatch is roughly how the finished part looks; the page tints the part to match (any colour works, plus Custom).
-    const BRD_COLORS = [['Bronze', '#967f50'], ['Silver', '#d2d2d4'], ['Gunmetal', '#6e7176'], ['Black', '#2c2c2e'], ['Gold', '#d8b25a']];
+    const BRD_INSERT_COLORS = [['Black', '#2c2c2e'], ['Bronze', '#967f50'], ['Silver', '#d2d2d4'], ['Gunmetal', '#6e7176'], ['Gold', '#d8b25a']];
+    const BRD_METAL_FINISHES = [['Silver', '#d2d2d4'], ['Gold', '#d8b25a'], ['Black', '#2c2c2e']];
     const TORQUENT_COLORS = [['White', ''], ['Black', '#2b2b2d'], ['Gunmetal', '#5f6368'], ['Red', '#b3262d'], ['Blue', '#2a4f86'], ['Green', '#2f5a3e'], ['Gold', '#c9a24a']];
     const WHEELS = [
-      // BRD pictures are rendered in neutral grey and always tinted; `ref` is the swatch value that leaves a part as rendered.
+      // `tints`: the parts a customer can colour, each with a mask picture marking where it is. The first colour is the default.
+      // BRD pictures are rendered with the metal and the inserts in neutral grey and are always tinted;
+      // `ref` is the swatch value that leaves a part as rendered. `custom: false` hides the custom colour picker.
       { id: 'BRD',      img: WHEEL_DIR + 'brd-face.webp',      frames: WHEEL_DIR + 'brd', price: '$836',   spokes: 5,
-        tint: { mask: WHEEL_DIR + 'brd-mask', label: 'Wheel color', ref: 160, untilMask: 'whole', colors: BRD_COLORS } },
+        tints: [ { key: 'insert', mask: WHEEL_DIR + 'brd-insert-mask', label: 'Insert color', short: 'inserts', ref: 180, colors: BRD_INSERT_COLORS },
+                 { key: 'metal',  mask: WHEEL_DIR + 'brd-mask', label: 'Metal finish', short: 'metal', ref: 160, custom: false, colors: BRD_METAL_FINISHES } ] },
       { id: 'SC1',      img: WHEEL_DIR + 'sc1-face.webp',      frames: WHEEL_DIR + 'sc1', price: '$1,134', spokes: 5 },
       { id: 'Torquent', img: WHEEL_DIR + 'torquent-face.webp', frames: WHEEL_DIR + 'torquent', price: '$1,134', spokes: 5,
         // the centre is rendered in white paint, which shows very little shading: `depth` and `gloss` bring it back when it's coloured
-        tint: { mask: WHEEL_DIR + 'torquent-mask', label: 'Center color', ref: 224, depth: 4, gloss: 0.25, colors: TORQUENT_COLORS } },
+        tints: [ { key: 'center', mask: WHEEL_DIR + 'torquent-mask', label: 'Center color', short: 'center', ref: 224, depth: 4, gloss: 0.25, colors: TORQUENT_COLORS } ] },
       { id: 'Taza',     img: WHEEL_DIR + 'taza-face.webp',     frames: WHEEL_DIR + 'taza', price: '$836',   spokes: 5 }
     ];
 
@@ -708,66 +710,86 @@
       grid.appendChild(b);
     });
 
-    /* ---------- Colour: BRD wheel colour, Torquent centre colour ---------- */
+    /* ---------- Colour: BRD insert colour and metal finish, Torquent centre colour ---------- */
     state.colors = {};
-    WHEELS.forEach(w => { if (w.tint) state.colors[w.id] = { name: w.tint.colors[0][0], hex: w.tint.colors[0][1] }; });
+    const colorKey = (def, t) => def.id + '.' + t.key;
+    WHEELS.forEach(w => (w.tints || []).forEach(t => { state.colors[colorKey(w, t)] = { name: t.colors[0][0], hex: t.colors[0][1] }; }));
+    // the colours chosen for a wheel, in the order its options are shown
+    const looks = def => (def.tints || []).map(t => ({ t, c: state.colors[colorKey(def, t)] })).filter(l => l.c);
     function updateColorUI() {
-      const def = WHEELS.find(x => x.id === state.wheel), t = def.tint;
-      $('colorPick').hidden = !t;
-      if (!t) return;
-      const cur = state.colors[def.id], box = $('cpSwatches');
-      $('cpLabel').textContent = t.label; $('cpName').textContent = cur.name;
+      const def = WHEELS.find(x => x.id === state.wheel), box = $('colorPick');
+      box.hidden = !def.tints;
       box.innerHTML = '';
-      t.colors.forEach(([name, hex]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.title = name; b.setAttribute('aria-label', name);
-        b.style.background = hex || '#f4f2ec';
-        b.setAttribute('aria-pressed', !cur.custom && cur.name === name);
-        b.addEventListener('click', () => { state.colors[def.id] = { name, hex }; updateColorUI(); updateSummary(); draw(); });
-        box.appendChild(b);
+      if (!def.tints) return;
+      def.tints.forEach(t => {
+        const key = colorKey(def, t), cur = state.colors[key];
+        const g = document.createElement('div'); g.className = 'cp-group';
+        const head = document.createElement('div'); head.className = 'cp-head';
+        const lab0 = document.createElement('span'); lab0.textContent = t.label;
+        const out = document.createElement('output'); out.textContent = cur.name;
+        head.append(lab0, out);
+        const sw = document.createElement('div'); sw.className = 'cp-swatches'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', t.label);
+        t.colors.forEach(([name, hex]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.title = name; b.setAttribute('aria-label', t.label + ': ' + name);
+          b.style.background = hex || '#f4f2ec';
+          b.setAttribute('aria-pressed', !cur.custom && cur.name === name);
+          b.addEventListener('click', () => { state.colors[key] = { name, hex }; updateColorUI(); updateSummary(); draw(); });
+          sw.appendChild(b);
+        });
+        if (t.custom !== false) {
+          const lab = document.createElement('label'), inp = document.createElement('input');
+          lab.className = 'cp-custom' + (cur.custom ? ' on' : ''); lab.title = 'Custom color';
+          inp.type = 'color'; inp.value = cur.custom ? cur.hex : '#808080'; inp.setAttribute('aria-label', t.label + ': custom color');
+          inp.addEventListener('input', () => {
+            state.colors[key] = { name: 'Custom ' + inp.value.toUpperCase(), hex: inp.value, custom: true };
+            out.textContent = state.colors[key].name; lab.classList.add('on');
+            sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false));
+            updateSummary(); draw();
+          });
+          lab.appendChild(inp); sw.appendChild(lab);
+        }
+        g.append(head, sw); box.appendChild(g);
       });
-      const lab = document.createElement('label'), inp = document.createElement('input');
-      lab.className = 'cp-custom' + (cur.custom ? ' on' : ''); lab.title = 'Custom color';
-      inp.type = 'color'; inp.value = cur.custom ? cur.hex : '#808080'; inp.setAttribute('aria-label', 'Custom color');
-      inp.addEventListener('input', () => {
-        state.colors[def.id] = { name: 'Custom ' + inp.value.toUpperCase(), hex: inp.value, custom: true };
-        $('cpName').textContent = state.colors[def.id].name; lab.classList.add('on');
-        box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false));
-        updateSummary(); draw();
-      });
-      lab.appendChild(inp); box.appendChild(lab);
     }
     // The chosen colour applied to a picture: the mask pictures mark which parts take it.
     const tintCache = new Map(), scratchA = document.createElement('canvas'), scratchB = document.createElement('canvas');
+    const maskUrl = (k, t) => frameUrl({ ...k, base: t.mask + LENS[state.lens].dir });
     function tinted(pre, def) {
-      const c = def.tint && state.colors[def.id];
-      if (!c || !c.hex) return pre.im;
-      const mask = loadFrame(frameUrl({ ...pre.k, base: def.tint.mask + LENS[state.lens].dir }));
-      const haveMask = mask.complete && mask.naturalWidth;
-      if (!haveMask && def.tint.untilMask !== 'whole') return pre.im;
-      const key = frameUrl(pre.k) + '|' + c.hex + '|' + (haveMask ? 'm' : 'w');
+      const ls = looks(def).filter(l => l.c.hex);
+      if (!ls.length) return pre.im;
+      const masks = ls.map(l => loadFrame(maskUrl(pre.k, l.t))), have = masks.map(m => m.complete && m.naturalWidth);
+      const key = frameUrl(pre.k) + '|' + ls.map((l, i) => l.t.key + l.c.hex + (have[i] ? 'm' : 'w')).join('|');
       let out = tintCache.get(key);
       if (out) { tintCache.delete(key); tintCache.set(key, out); return out; }   // most recently used last
-      const n = pre.im.naturalWidth || pre.im.width, hex = c.hex.replace('#', '');
-      if (def.tint.depth && haveMask) {
-        out = paintWithDepth(pre.im, mask, n, [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)), def.tint);
-        tintCache.set(key, out);
-        if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
-        return out;
-      }
-      const m = [0, 2, 4].map(i => Math.min(2, parseInt(hex.slice(i, i + 2), 16) / def.tint.ref)), boost = Math.max(...m) > 1;
-      const t = scratchA; t.width = t.height = n; const y = t.getContext('2d');
-      y.drawImage(pre.im, 0, 0, n, n);
+      const n = pre.im.naturalWidth || pre.im.width;
+      out = pre.im;
+      ls.forEach((l, i) => {
+        if (!have[i] && l.t.untilMask !== 'whole') return;
+        const next = tintLayer(out, have[i] ? masks[i] : null, n, l.c.hex.replace('#', ''), l.t);
+        if (next !== out && out !== pre.im) out.width = out.height = 0;
+        out = next;
+      });
+      if (out === pre.im) return out;
+      tintCache.set(key, out);
+      if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
+      return out;
+    }
+    // One part recoloured: `mask` marks the part (null = the whole wheel). Returns a new canvas.
+    function tintLayer(src, mask, n, hex, t) {
+      const rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+      if (t.depth && mask) return paintWithDepth(src, mask, n, rgb, t);
+      const m = rgb.map(v => Math.min(2, v / t.ref)), boost = Math.max(...m) > 1;
+      const tc = scratchA; tc.width = tc.height = n; const y = tc.getContext('2d');
+      y.drawImage(src, 0, 0, n, n);
       y.globalCompositeOperation = 'multiply';
       y.fillStyle = 'rgb(' + m.map(v => Math.round(255 * v * (boost ? 0.5 : 1))).join(',') + ')';
       y.fillRect(0, 0, n, n);
-      if (boost) { const u = scratchB; u.width = u.height = n; u.getContext('2d').drawImage(t, 0, 0); y.globalCompositeOperation = 'lighter'; y.drawImage(u, 0, 0); }   // brighter than rendered: double it
+      if (boost) { const u = scratchB; u.width = u.height = n; u.getContext('2d').drawImage(tc, 0, 0); y.globalCompositeOperation = 'lighter'; y.drawImage(u, 0, 0); }   // brighter than rendered: double it
       y.globalCompositeOperation = 'destination-in';
-      y.drawImage(haveMask ? mask : pre.im, 0, 0, n, n);
-      out = document.createElement('canvas'); out.width = out.height = n; const x = out.getContext('2d');
-      x.drawImage(pre.im, 0, 0, n, n); x.drawImage(t, 0, 0);
-      tintCache.set(key, out);
-      if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
+      y.drawImage(mask || src, 0, 0, n, n);
+      const out = document.createElement('canvas'); out.width = out.height = n; const x = out.getContext('2d');
+      x.drawImage(src, 0, 0, n, n); x.drawImage(tc, 0, 0);
       return out;
     }
 
@@ -1119,7 +1141,7 @@
     for (let a = -60; a <= 60; a += 3) FR.angles.push(a);
     // Wheel pictures already requested, most recently used last. Bounded: decoded pictures take ~1 MB each,
     // and browsing every wheel at every angle would otherwise run a phone out of memory.
-    const frameCache = new Map(), FRAME_CACHE_MAX = 120;
+    const frameCache = new Map(), FRAME_CACHE_MAX = 200;
     function nearest(list, v) { return list.reduce((b, q) => Math.abs(q - v) < Math.abs(b - v) ? q : b, list[0]); }
     function snapSpin(v) {
       const m = ((v % FR.period) + FR.period) % FR.period;
@@ -1138,17 +1160,24 @@
       return im;
     }
     // The exact picture if it has loaded; otherwise the closest one already loaded (so dragging never flickers).
+    // A wheel's colour masks for a picture: loads them, and says whether they have all arrived.
+    function masksIn(k, def, load) {
+      return (def.tints || []).every(t => { const u = maskUrl(k, t), m = load ? loadFrame(u) : frameCache.get(u); return m && m.complete && m.naturalWidth; });
+    }
     function getFrame(w, def) {
       const k = frameKey(w, def), url = frameUrl(k), im = loadFrame(url);
+      const ready = masksIn(k, def, true);
       // warm up the neighbouring angles so slider moves feel instant
-      [-3, 3].forEach(da => { const a = k.a + da; if (a >= -60 && a <= 60) loadFrame(frameUrl({ ...k, a })); });
-      if (im.complete && im.naturalWidth) return { im, k };
+      [-3, 3].forEach(da => { const a = k.a + da; if (a >= -60 && a <= 60) { const kk = { ...k, a }; loadFrame(frameUrl(kk)); masksIn(kk, def, true); } });
+      if (im.complete && im.naturalWidth && ready) return { im, k };
       let best = null, bestD = Infinity;
       frameCache.forEach((c, u) => {
         if (!u.startsWith(k.base) || !c.complete || !c.naturalWidth) return;
         const m = u.match(/t(-?\d+)_a(-?\d+)_s(\d+)/); if (!m) return;
+        const kk = { a: +m[2], t: +m[1], s: +m[3], base: k.base };
+        if (!masksIn(kk, def, false)) return;
         const d = Math.abs(m[2] - k.a) + Math.abs(m[1] - k.t) * 2 + (+m[3] === k.s ? 0 : 50);
-        if (d < bestD) { bestD = d; best = { im: c, k: { a: +m[2], t: +m[1], s: +m[3], base: k.base } }; }
+        if (d < bestD) { bestD = d; best = { im: c, k: kk }; }
       });
       return best;
     }
@@ -1476,9 +1505,9 @@
     function updateSummary() {
       const w = WHEELS.find(x => x.id === state.wheel);
       $('sum1').textContent = w.id;
-      const c = w.tint && state.colors[w.id], q = { wheel: w.id, src: 'configurator' };
-      if (c) q.finish = w.tint.label + ': ' + c.name;
-      $('sum2').textContent = (c ? c.name + '  ·  ' : '') + 'From ' + w.price + ' / wheel';
+      const ls = looks(w), q = { wheel: w.id, src: 'configurator' };
+      if (ls.length) q.finish = ls.map(l => l.c.name + ' ' + l.t.short).join(', ');   // e.g. "Black inserts, Silver metal"
+      $('sum2').textContent = ls.map(l => l.c.name + ' ' + l.t.short + '  ·  ').join('') + 'From ' + w.price + ' / wheel';
       $('quote').href = '/quote/?' + new URLSearchParams(q).toString();
       const link = shareLink();
       $('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
@@ -1557,8 +1586,10 @@
     // caption and opens the share menu with the picture (on a computer: saves it and opens Instagram).
     function shareLink() { return 'https://vanguardwheelco.com/configurator/?wheel=' + encodeURIComponent(state.wheel); }
     function shareLine() {
-      const w = WHEELS.find(x => x.id === state.wheel), c = w.tint && state.colors[w.id];
-      const look = !c ? '' : /center/i.test(w.tint.label) ? ' with a ' + c.name + ' center' : ' in ' + c.name;
+      const w = WHEELS.find(x => x.id === state.wheel), ls = looks(w);
+      const metal = ls.find(l => l.t.key === 'metal'), rest = ls.filter(l => l !== metal);
+      let look = metal ? ' in ' + metal.c.name : '';
+      if (rest.length) look += ' with ' + rest.map(l => (l.t.key === 'center' ? 'a ' : '') + l.c.name + ' ' + l.t.short).join(' and ');
       return 'Vanguard Wheel Co. ' + w.id + look + ' on my car. See them on yours:';
     }
     const caption = () => shareLine() + ' vanguardwheelco.com/configurator\n@vanguardwheelco #vanguardwheelco #forgedwheels';
