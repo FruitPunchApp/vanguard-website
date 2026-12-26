@@ -363,7 +363,7 @@
         <h2>Pick a Wheel</h2>
         <div class="wheel-grid" id="wheelGrid"></div>
         <div class="color-pick" id="colorPick" hidden></div>
-        <a class="ar-link" id="arLink" href="/in-your-space/?wheel=Torquent">See it life-size in your space →</a>
+        <a class="ar-link" id="arLink" href="/3d-view/?wheel=Torquent">See it life-size in your space →</a>
       </section>
 
     </aside>
@@ -1512,7 +1512,7 @@
       if (ls.length) q.finish = ls.map(l => l.c.name + ' ' + l.t.short).join(', ');   // e.g. "Black inserts, Silver metal"
       $('sum2').textContent = ls.map(l => l.c.name + ' ' + l.t.short + '  ·  ').join('') + 'From ' + w.price + ' / wheel';
       $('quote').href = '/quote/?' + new URLSearchParams(q).toString();
-      $('arLink').href = '/in-your-space/?wheel=' + encodeURIComponent(w.id);
+      $('arLink').href = '/3d-view/?wheel=' + encodeURIComponent(w.id);
       const link = shareLink();
       $('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
     }

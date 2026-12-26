@@ -10,7 +10,11 @@
 /studio/cc1     /PCC/index.html     200
 /studio         /studio/index.html  200
 /configurator   /configurator/index.html  200
-/in-your-space  /in-your-space/index.html  200
+/3d-view        /3d-view/index.html  200
+
+# The 3D View page's first address (query strings such as ?wheel= are passed on)
+/in-your-space    /3d-view/        301
+/in-your-space/*  /3d-view/:splat  301
 
 # Blog
 /blog           /                   301
