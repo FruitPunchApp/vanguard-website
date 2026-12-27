@@ -312,10 +312,13 @@
       const v = params.get(key), el = document.getElementById(id);
       if (v && el && !el.value) el.value = v.slice(0, 120);
     });
-    if (params.get('src') === 'configurator') {
+    // a note saying where the visitor came from; the configurator and the 3D pages also pass the finish picked there
+    const fromNote = { 'configurator': 'Came from the online wheel configurator. ', '3d-view': 'Came from the 3D View page. ',
+                       'pdxvert': 'Asking about the PDXVERT (from its 3D page). ' }[params.get('src')];
+    if (fromNote) {
       const notes = document.getElementById('notes');
       const finish = (params.get('finish') || '').slice(0, 80);   // e.g. "Black inserts, Silver metal" or "Red center" (older links: "Center color: Red")
-      if (notes && !notes.value) notes.value = 'Came from the online wheel configurator. ';
+      if (notes && !notes.value) notes.value = fromNote;
       // the colour picked in the configurator goes in the form's own Finish / Color field
       const finEl = document.getElementById('finish');
       if (finish && finEl && !finEl.value) finEl.value = finish.replace(/^Wheel color: /, '').replace(/^Center color: (.*)$/, '$1 center');
