@@ -5,12 +5,12 @@
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XYVJ3RYYLT');</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDXVERT | 3D View | Vanguard Wheel Co.</title>
-  <meta name="description" content="Spin the PDXVERT forged wheel in 3D and see it life-size beside your car with your phone's camera." />
+  <title>PDXVERT | Wheel Configurator | Vanguard Wheel Co.</title>
+  <meta name="description" content="Upload a photo of your car and see the PDXVERT forged wheel on it before you order." />
   <meta name="robots" content="noindex, follow" />   <!-- a private page: kept out of search -->
   <link rel="canonical" href="https://vanguardwheelco.com/pdxvert/" />
   <meta property="og:title" content="PDXVERT | Vanguard Wheel Co." />
-  <meta property="og:description" content="See the PDXVERT life-size, right where you are." />
+  <meta property="og:description" content="See the PDXVERT on your own car." />
   <meta property="og:image" content="https://vanguardwheelco.com/images/Logo_full_size.png" />
   <meta property="og:url" content="https://vanguardwheelco.com/pdxvert/" />
   <meta property="og:type" content="website" />
@@ -21,7 +21,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Barlow:wght@300;400;500&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="preload" href="/pdxvert/lib/model-viewer.min.js" as="script" crossorigin>
 
   <style>
     :root {
@@ -83,32 +82,36 @@
     .breadcrumb a:hover { color: var(--orange); }
     .breadcrumb span { color: rgba(240,232,208,0.2); margin: 0 0.5rem; }
 
-    /* INTRO (as on the configurator) */
-    .ar-intro { background: var(--navy); padding: 2.5rem 4rem 2rem; border-bottom: 1px solid rgba(240,232,208,0.08); }
-    .ar-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 0.88; color: var(--cream); }
-    .ar-title em { font-style: normal; color: var(--orange); }
-    .ar-lede { max-width: 620px; margin-top: 1.25rem; font-weight: 300; line-height: 1.8; color: rgba(240,232,208,0.65); font-size: 0.95rem; }
+    /* INTRO */
+    .cfg-intro { background: var(--navy); padding: 2.5rem 4rem 2rem; border-bottom: 1px solid rgba(240,232,208,0.08); }
+    .cfg-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 0.88; color: var(--cream); }
+    .cfg-title em { font-style: normal; color: var(--orange); }
+    .cfg-lede { max-width: 620px; margin-top: 1.25rem; font-weight: 300; line-height: 1.8; color: rgba(240,232,208,0.65); font-size: 0.95rem; }
 
-    /* LAYOUT (as on the configurator): choices on the left, the 3D wheel on the right */
-    .ar { display: grid; grid-template-columns: 360px 1fr; min-height: 70vh; }
-    .ar-panel { background: var(--navy); border-right: 1px solid rgba(240,232,208,0.08); padding: 2rem 1.75rem 3rem; display: flex; flex-direction: column; gap: 2.25rem; }
+    /* LAYOUT */
+    .cfg { display: grid; grid-template-columns: 360px 1fr; min-height: 70vh; }
+    .cfg-panel { background: var(--navy); border-right: 1px solid rgba(240,232,208,0.08); padding: 2rem 1.75rem 3rem; display: flex; flex-direction: column; gap: 2.25rem; }
     .step-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; color: var(--orange); font-size: 0.8rem; letter-spacing: 0.2em; }
     .step h2 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.6rem; line-height: 1; margin: 0.2rem 0 1rem; color: var(--cream); }
+    .ctl label { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     input:focus-visible, button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
-    .wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .wheel-opt { background: var(--navy-dk); border: 1px solid rgba(240,232,208,0.08); padding: 0.7rem 0.6rem 0.75rem; cursor: pointer; text-align: left; color: var(--cream); transition: border-color 0.2s, transform 0.2s; font: inherit; position: relative; }
-    .wheel-opt:hover { transform: translateY(-2px); border-color: rgba(232,99,26,0.5); }
-    .wheel-opt[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
-    .wheel-opt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; margin-bottom: 0.5rem; }
-    .wheel-opt .wn { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1; }
-    .wheel-opt .wp { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.25rem; }
-    .wheel-opt .wp b { color: var(--orange); font-weight: 400; }
+    .upload { display: block; border: 1.5px dashed rgba(232,99,26,0.55); padding: 1.4rem 1rem; text-align: center; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+    .upload:hover, .upload.drag { background: rgba(232,99,26,0.08); border-color: var(--orange); }
+    .upload strong { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream); }
+    .upload small { display: block; margin-top: 0.35rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); font-weight: 300; line-height: 1.5; }
+    .upload input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .tips { margin-top: 0.75rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); line-height: 1.6; font-weight: 300; }
+    .tips li { list-style: none; padding-left: 1rem; position: relative; }
+    .tips li::before { content: '—'; position: absolute; left: 0; color: var(--orange); }
 
-    /* colour choice under the wheels (BRD inserts and metal, Torquent centre), as on the configurator */
+    .wheel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    /* colour choice under the wheels (BRD wheel colour, Torquent centre colour) */
     .color-pick { margin-top: 1rem; }
     .color-pick[hidden] { display: none; }
     .cp-group + .cp-group { margin-top: 1rem; }
+    .ar-link { display: inline-block; margin-top: 1.25rem; font-family: 'Courier Prime', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); text-decoration: none; border-bottom: 1px solid rgba(232,99,26,0.4); padding-bottom: 2px; }
+    .ar-link:hover { border-bottom-color: var(--orange); }
     .cp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.55rem; }
     .cp-head span { font-family: 'Courier Prime', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.62); }
     .cp-head output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--cream); text-align: right; }
@@ -117,30 +120,86 @@
     .cp-swatches button[aria-pressed="true"], .cp-custom.on { border-color: var(--orange); box-shadow: 0 0 0 2px var(--navy), 0 0 0 4px var(--orange); }
     .cp-custom { display: inline-block; overflow: hidden; background: conic-gradient(#e33, #ec3, #3c5, #3cd, #36e, #c3e, #e33); }
     .cp-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+    .wheel-opt { background: var(--navy-dk); border: 1px solid rgba(240,232,208,0.08); padding: 0.7rem 0.6rem 0.75rem; cursor: pointer; text-align: left; color: var(--cream); transition: border-color 0.2s, transform 0.2s; font: inherit; }
+    .wheel-opt:hover { transform: translateY(-2px); border-color: rgba(232,99,26,0.5); }
+    .wheel-opt[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+    .wheel-opt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; margin-bottom: 0.5rem; }
+    .wheel-opt .wn { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; line-height: 1; }
+    .wheel-opt .wp { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.25rem; }
+    .wheel-opt .wp b { color: var(--orange); font-weight: 400; }
+    .wheel-opt { position: relative; }
+    .badge3d { position: absolute; top: 0.45rem; right: 0.45rem; background: var(--orange); color: var(--cream); font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 0.6rem; letter-spacing: 0.12em; padding: 0.15rem 0.35rem; }
+    .only3d[hidden] { display: none; }
 
-    /* step 2: the AR button on phones, a QR code on computers. Small print as the configurator's tips */
-    .ar-go { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1.1rem 1.6rem; }
-    .ar-go svg { width: 18px; height: 18px; flex: none; }
-    .note { margin-top: 0.75rem; font-size: 0.75rem; color: rgba(240,232,208,0.62); line-height: 1.6; font-weight: 300; }
-    .qr-wrap { display: flex; gap: 1rem; align-items: center; }
-    .qr { width: 132px; height: 132px; flex: none; background: #fff; padding: 6px; }
-    .qr svg { display: block; width: 100%; height: 100%; }
-    .qr-wrap .note { margin-top: 0; }
-    .ar-msg { margin-top: 0.75rem; font-size: 0.78rem; color: rgba(240,232,208,0.85); }
-    .ar-msg:empty { display: none; }
-    [hidden] { display: none !important; }
+    .ctl { margin-bottom: 0.9rem; }
+    .ctl-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.3rem; }
+    .ctl output { font-family: 'Courier Prime', monospace; font-size: 0.7rem; color: var(--orange); }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 2px; background: rgba(240,232,208,0.2); }
+    input[type=range]::-moz-range-track { height: 2px; background: rgba(240,232,208,0.2); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--orange); margin-top: -7px; border: 2px solid var(--navy); }
+    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: var(--orange); border: 2px solid var(--navy); border-radius: 0; }
+    .seg { display: flex; margin-bottom: 1rem; }
+    .seg button { flex: 1; background: transparent; color: rgba(240,232,208,0.62); border: 1px solid rgba(240,232,208,0.15); padding: 0.55rem 0.4rem; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.7rem; cursor: pointer; }
+    .seg button + button { border-left: none; }
+    .seg button[aria-pressed="true"] { background: var(--orange); color: var(--cream); border-color: var(--orange); }
+    .check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: rgba(240,232,208,0.65); margin-bottom: 1rem; cursor: pointer; }
+    .check input { accent-color: var(--orange); width: 15px; height: 15px; }
+    .locked { opacity: 0.35; pointer-events: none; }
 
-    /* STAGE (as on the configurator) */
-    .ar-stage { background: var(--navy-dk); display: flex; flex-direction: column; min-width: 0; position: sticky; top: 56px; height: calc(100vh - 56px); align-self: start; }
-    .stage-wrap { flex: 1; position: relative; min-height: 0; }
-    model-viewer { width: 100%; height: 100%; display: block; background: transparent; --poster-color: transparent; --progress-bar-color: var(--orange); --progress-bar-height: 3px; }
-    model-viewer:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
-    .stage-hint { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); background: rgba(26,34,48,0.85); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.45rem 0.9rem; color: rgba(240,232,208,0.7); pointer-events: none; white-space: nowrap; }
+    /* STAGE */
+    .cfg-stage { background: var(--navy-dk); display: flex; flex-direction: column; min-width: 0; position: sticky; top: 56px; height: calc(100vh - 56px); align-self: start; }
+    .stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1.25rem 2rem; position: relative; min-height: 0; }
+    canvas#stage { max-width: 100%; max-height: 100%; display: none; touch-action: pan-y; box-shadow: 0 20px 60px rgba(0,0,0,0.45); cursor: grab; outline: none; }
+    /* no blue selection highlight, magnifier or image menu when pressing and holding on the photo */
+    canvas#stage:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .stage-wrap, .stage-wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    canvas#stage.show { display: block; }
+    canvas#stage.dragging { cursor: grabbing; }
+    .empty { text-align: center; max-width: 440px; }
+    .empty svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto 1.5rem; }
+    .empty p { font-family: 'Courier Prime', monospace; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(240,232,208,0.35); line-height: 1.9; }
+    .stage-hint { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); background: rgba(26,34,48,0.85); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.45rem 0.9rem; color: rgba(240,232,208,0.7); pointer-events: none; display: none; white-space: nowrap; }
+    .stage-hint.show { display: block; }
+    .stage-hint.tap { background: var(--orange); color: var(--cream); font-weight: 700; }
+    .skip-tap { position: absolute; bottom: 2.6rem; left: 50%; transform: translateX(-50%); background: rgba(26,34,48,0.85); color: rgba(240,232,208,0.8); border: 1px solid rgba(240,232,208,0.25); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 0.55rem 1rem; cursor: pointer; }
+    .skip-tap[hidden] { display: none; }
+    canvas#stage.placing { cursor: crosshair; }
+    /* Adjustments sit directly under the photo so changes are visible while sliding */
+    .adjust { background: var(--navy); border-top: 1px solid rgba(240,232,208,0.08); padding: 0.85rem 1.5rem 0.2rem; transition: opacity 0.2s; }
+    .adj-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-bottom: 0.55rem; }
+    .adj-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--cream); }
+    .adj-top .seg, .adj-top .check { margin: 0; }
+    .adj-top .seg button { padding: 0.45rem 0.8rem; }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .adj-actions { margin-left: auto; display: flex; gap: 0.5rem; }
+    .adj-reset, .adj-undo { padding: 0.5rem 1rem; }
+    .adj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 1.5rem; }
+    .adj-grid .ctl { margin-bottom: 0.35rem; }
+    .size-row { display: flex; align-items: center; gap: 0.45rem; }
+    .nudge { flex: none; width: 28px; height: 28px; background: transparent; border: 1px solid rgba(240,232,208,0.25); color: var(--cream); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0; }
+    .nudge:hover { border-color: var(--orange); color: var(--orange); }
+    .adj-swap { padding: 0.4rem 0; margin-right: 0; }
+    .adj-swap[hidden], .seg button[hidden] { display: none; }
+    .more-btn { background: none; border: none; color: rgba(240,232,208,0.62); font-family: 'Courier Prime', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.4rem 0 0.6rem; margin-right: 1.25rem; cursor: pointer; }
+    .more-btn:hover { color: var(--orange); }
     .stage-bar { display: flex; flex-wrap: wrap; gap: 0; align-items: stretch; border-top: 1px solid rgba(240,232,208,0.08); background: var(--navy); }
     .summary { flex: 1; min-width: 220px; padding: 1rem 1.5rem; display: flex; flex-direction: column; justify-content: center; }
     .summary .s1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; line-height: 1; }
     .summary .s2 { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1rem 1.5rem; border-top: 1px solid rgba(240,232,208,0.08); background: var(--navy); }
+    .share-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 1.05rem; letter-spacing: 0.04em; line-height: 1; }
+    .share-sub { font-family: 'Courier Prime', monospace; font-size: 0.65rem; color: rgba(240,232,208,0.62); margin-top: 0.35rem; letter-spacing: 0.05em; }
+    .share-sub strong { color: var(--cream); font-weight: 400; }
+    .share-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+    .share-btn { background: transparent; color: rgba(240,232,208,0.85); border: 1px solid rgba(240,232,208,0.25); padding: 0.55rem 0.9rem; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: color 0.2s, border-color 0.2s; }
+    .share-btn:hover { color: var(--cream); border-color: var(--orange); }
+    .share-btn.share-main { background: var(--orange); border-color: var(--orange); color: var(--cream); }
+    .share-btn:disabled { opacity: 0.35; cursor: default; }
+    .share-status { flex-basis: 100%; margin: 0; font-size: 0.78rem; color: rgba(240,232,208,0.85); min-height: 0; }
+    .share-status:empty { display: none; }
     .stage-bar .btn-primary, .stage-bar .btn-ghost { display: flex; align-items: center; justify-content: center; padding: 1.1rem 1.6rem; border-top: none; border-bottom: none; border-right: none; }
+    .privacy { font-size: 0.7rem; color: rgba(240,232,208,0.62); font-weight: 300; line-height: 1.6; }
 
     footer { background-color: var(--navy); }
     .footer-inner { display: flex; align-items: stretch; justify-content: space-between; }
@@ -153,14 +212,19 @@
     .footer-copy { font-family: 'Courier Prime', monospace; font-size: 0.55rem; letter-spacing: 0.15em; color: rgba(240,232,208,0.2); padding: 0 1.75rem; display: flex; align-items: center; border-left: 1px solid rgba(240,232,208,0.07); }
 
     @media (max-width: 960px) {
-      /* phone: the 3D wheel first, then the steps (as the configurator puts its photo first) */
-      .ar { grid-template-columns: 1fr; }
-      .ar-panel { display: contents; }
-      .ar-panel > .step { background: var(--navy); padding: 1.5rem 1.25rem; }
-      .ar-panel > .step + .step { border-top: 1px solid rgba(240,232,208,0.08); }
-      .ar-panel { border-right: none; border-bottom: 1px solid rgba(240,232,208,0.08); }
-      .ar-stage { order: -1; position: static; height: auto; }
-      .stage-wrap { flex: none; height: min(86vw, 56vh); }   /* fixed height: the column has none of its own here */
+      /* phone: Your Photo first, then the photo itself, then the wheels */
+      .cfg-panel { display: contents; }
+      .cfg-panel > .step { background: var(--navy); padding: 1.5rem 1.25rem; }
+      #photoStep { order: -2; border-bottom: 1px solid rgba(240,232,208,0.08); }
+      #wheelStep { order: 0; }
+      .cfg { grid-template-columns: 1fr; }
+      .cfg-panel { border-right: none; border-bottom: 1px solid rgba(240,232,208,0.08); }
+      .cfg-stage { order: -1; position: static; height: auto; }
+      /* photo stays pinned while the adjustments scroll beneath it */
+      .stage-wrap { padding: 0.75rem; min-height: 200px; position: sticky; top: 56px; z-index: 5; background: var(--navy-dk); }
+      canvas#stage { max-height: 42vh; }
+      .adjust { padding: 0.75rem 1rem 0.2rem; }
+      .adj-actions { margin-left: 0; }
       .wheel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* equal columns even when a name is long */
       .wheel-opt { padding: 0.45rem 0.3rem 0.5rem; }
       .wheel-opt .wn { font-size: clamp(0.6rem, 3vw, 1rem); white-space: nowrap; overflow: hidden; }
@@ -168,11 +232,15 @@
     }
     @media (max-width: 768px) {
       .breadcrumb { padding: 0.85rem 1.5rem; }
-      .ar-intro { padding: 2.25rem 1.5rem 1.75rem; }
-      .ar-panel { padding: 1.5rem 1.25rem 2.5rem; }
+      .cfg-intro { padding: 2.25rem 1.5rem 1.75rem; }
+      .cfg-panel { padding: 1.5rem 1.25rem 2.5rem; }
+      .cfg-stage { position: static; }
       .stage-bar .btn-primary, .stage-bar .btn-ghost { flex: 1 1 50%; }
+      .share-bar { padding: 1rem 1.25rem; }
+      .share-btns { margin-left: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .share-btn.share-main { grid-column: 1 / -1; }
     }
-    /* this footer has one more link (Configurator) than most pages', so it stacks sooner (the row needs about 910px), as on the configurator */
+    /* this page's footer has one more link (Configurator) than the others, so it stacks sooner (the row needs about 910px) */
     @media (max-width: 920px) {
       .footer-inner { flex-direction: column; }
       .footer-brand { clip-path: none; padding: 1.5rem; }
@@ -180,22 +248,58 @@
       .footer-nav a { border-left: none; height: auto; padding: 0.5rem 0.75rem; }
       .footer-copy { padding: 1rem 1.5rem; border-left: none; border-top: 1px solid rgba(240,232,208,0.07); }
     }
-    /* no double-tap zoom when buttons are tapped quickly */
+    /* Touch screens of any width (phones, tablets, touch laptops): thumb-sized targets */
+    /* no double-tap zoom when buttons are tapped quickly (the - / + size buttons especially) */
     button, a, label, input, select, .wheel-opt { touch-action: manipulation; }
+    @media (pointer: coarse) {
+      .nudge { width: 40px; height: 40px; font-size: 1.2rem; }
+      .more-btn { min-height: 40px; }
+      .share-btn { min-height: 42px; }
+      /* Sliders on touch screens: the page handles the finger itself (see "Sliders on touch screens" in the
+         script), so a tap or a sideways drag anywhere along the slider works and an up/down swipe scrolls */
+      .ctl { touch-action: pan-y; }
+      .ctl input[type=range] { pointer-events: none; height: 36px; }
+      .ctl input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -12px; }
+      .ctl input[type=range]::-moz-range-thumb { width: 24px; height: 24px; }
+    }
   </style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vanguardwheelco.com/" },
-      { "@type": "ListItem", "position": 2, "name": "PDXVERT", "item": "https://vanguardwheelco.com/pdxvert/" }
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://vanguardwheelco.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "PDXVERT",
+        "item": "https://vanguardwheelco.com/pdxvert/"
+      }
     ]
   }
   </script>
-  <script>self.ModelViewerElement = { meshoptDecoderLocation: '/pdxvert/lib/meshopt-on.js' };   // the models are compressed</script>
-  <script type="module" src="/pdxvert/lib/model-viewer.min.js"></script>
-  <script src="/pdxvert/lib/qrcode.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PDXVERT Wheel Configurator",
+    "url": "https://vanguardwheelco.com/pdxvert/",
+    "description": "Upload a photo of your car and see the PDXVERT forged wheel on it before you order.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Vanguard Wheel Co.",
+      "url": "https://vanguardwheelco.com/",
+      "logo": "https://vanguardwheelco.com/images/Logo_full_size.png"
+    }
+  }
+  </script>
 </head>
 <body>
   <header>
@@ -224,64 +328,120 @@
   </header>
   <div class="marquee-strip" aria-hidden="true">
     <div class="marquee-track">
-      <span>Life-Size</span><span class="dot">✦</span><span>3D View</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span><span>Life-Size</span><span class="dot">✦</span><span>3D View</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span>
+      <span>Try Before You Spec</span><span class="dot">✦</span><span>Your Car. Our Wheels.</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span><span>Try Before You Spec</span><span class="dot">✦</span><span>Your Car. Our Wheels.</span><span class="dot">✦</span><span>Forged Craftsmanship</span><span class="dot">✦</span><span>Made to Order</span><span class="dot">✦</span>
     </div>
   </div>
   <div class="breadcrumb"><a href="/">Home</a><span>/</span>PDXVERT</div>
 
-  <section class="ar-intro">
-    <p class="section-label">3D View</p>
-    <h1 class="ar-title">Life-size,<br><em>right</em> where you are.</h1>
-    <p class="ar-lede">Spin the PDXVERT in 3D. Then, on your phone, tap View in Your Space to stand it at its real size on the ground beside your car, and walk around it.</p>
+  <section class="cfg-intro">
+    <p class="section-label">Wheel Configurator</p>
+    <h1 class="cfg-title">See it on<br><em>your</em> car.</h1>
+    <p class="cfg-lede">Add a photo of your car, tap the wheels, and try on the PDXVERT. Fine-tune the fit, then save the picture or send it over with your quote request.</p>
   </section>
 
-  <main class="ar">
-    <aside class="ar-panel">
-      <section class="step" id="wheelStep">
+  <main class="cfg">
+    <aside class="cfg-panel">
+      <!-- STEP 1 -->
+      <section class="step" id="photoStep">
         <div class="step-num">01</div>
+        <h2>Your Photo</h2>
+        <label class="upload" id="dropzone">
+          <input type="file" id="file" accept="image/*">
+          <strong id="uploadLabel">Add a photo</strong>
+          <small>Tap to choose or drop an image here.<br>JPG, PNG, HEIC from iPhone.</small>
+        </label>
+        <ul class="tips">
+          <li>The whole car or a close-up of one wheel both work. Hold the camera around wheel height.</li>
+          <li>Daylight and a plain background look best.</li>
+        </ul>
+        <p class="privacy" style="margin-top:0.75rem;">Your photo stays on your device. Nothing is uploaded.</p>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" id="wheelStep">
+        <div class="step-num">02</div>
         <h2>Pick a Wheel</h2>
         <div class="wheel-grid" id="wheelGrid"></div>
-        <div class="color-pick" id="colorPick"></div>
+        <div class="color-pick" id="colorPick" hidden></div>
       </section>
 
-      <section class="step" id="arStep">
-        <div class="step-num">02</div>
-        <h2>See It Life-Size</h2>
-        <div id="arPhone" hidden>
-          <button type="button" class="btn-primary ar-go" id="arBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
-            View in Your Space
-          </button>
-          <p class="note">Your camera opens. Point it at the ground beside your car and the wheel appears at its real size. Walk around it to see it from every side.</p>
-          <p class="note" id="arAndroidNote" hidden>On this phone the life-size view shows the wheel in its standard finish.</p>
-        </div>
-        <div id="arDesktop">
-          <div class="qr-wrap">
-            <div class="qr" id="qr" role="img" aria-label="QR code that opens this page on your phone"></div>
-            <p class="note">Scan with your phone's camera to open this page there, then tap View in Your Space.</p>
-          </div>
-        </div>
-        <p class="ar-msg" id="arMsg" role="status" aria-live="polite"></p>
-      </section>
     </aside>
 
-    <section class="ar-stage" aria-label="3D view">
-      <div class="stage-wrap">
-        <model-viewer id="viewer" src="/pdxvert/models/pdxvert.glb" poster="/pdxvert/pdxvert-face.webp" alt="3D model of the PDXVERT forged wheel"
-          camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="18deg" interaction-prompt="none"
-          camera-orbit="-25deg 82deg 115%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 100deg auto" field-of-view="28deg"
-          shadow-intensity="1" shadow-softness="0.8" exposure="1.05"
-          ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor">
-          <span slot="ar-button"></span>
-        </model-viewer>
-        <div class="stage-hint" id="hint">Drag to spin · Scroll to zoom</div>
-      </div>
-      <div class="stage-bar">
-        <div class="summary" aria-live="polite">
-          <div class="s1" id="nowName">PDXVERT</div>
-          <div class="s2" id="nowFinish"></div>
+    <section class="cfg-stage" aria-label="Preview">
+      <div class="stage-wrap" id="stageWrap">
+        <div class="empty" id="empty">
+          <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 120 L30 88 Q38 76 58 72 L120 66 L170 34 Q182 28 200 28 L282 28 Q300 28 312 40 L346 70 L372 78 Q386 82 386 96 L386 120 Z" fill="none" stroke="#f0e8d0" stroke-opacity="0.25" stroke-width="2"/>
+            <line x1="4" y1="146" x2="396" y2="146" stroke="#f0e8d0" stroke-opacity="0.12" stroke-width="2"/>
+            <circle cx="96" cy="120" r="26" fill="#1a2230" stroke="#e8631a" stroke-width="3" stroke-dasharray="6 5"/>
+            <circle cx="314" cy="120" r="26" fill="#1a2230" stroke="#e8631a" stroke-width="3" stroke-dasharray="6 5"/>
+            <circle cx="96" cy="120" r="5" fill="#e8631a"/><circle cx="314" cy="120" r="5" fill="#e8631a"/>
+          </svg>
+          <p>Add a photo of your car<br>to start placing wheels</p>
         </div>
-        <a class="btn-primary" id="toQuote" href="/quote/?wheel=Studio+Custom&amp;src=pdxvert">Request a Quote</a>
+        <canvas id="stage" role="img" aria-label="Your car with Vanguard wheels. Drag a wheel to move it."></canvas>
+        <div class="stage-hint" id="hint">Drag each wheel onto its hub</div>
+        <button type="button" class="skip-tap" id="skipTap" hidden>Skip, place them for me</button>
+      </div>
+        <section class="adjust locked" id="fitStep" aria-label="Line it up" inert>
+          <div class="adj-top">
+            <span class="adj-title">Line it up</span>
+            <div class="seg" id="wheelSeg" role="group" aria-label="Which wheel to adjust">
+              <button type="button" data-target="0" aria-pressed="true">Front wheel</button>
+              <button type="button" data-target="1" aria-pressed="false">Rear wheel</button>
+            </div>
+            <button type="button" class="more-btn adj-swap" id="swapFR" title="Use this if front and rear are the wrong way round">⇄ Swap front / rear</button>
+            <label class="check"><input type="checkbox" id="link" checked> Adjust both together</label>
+            <div class="adj-actions">
+              <button type="button" class="btn-ghost adj-undo" id="undo" disabled>↶ Undo</button>
+              <button type="button" class="btn-ghost adj-reset" id="reset">Tap wheels again</button>
+            </div>
+          </div>
+          <div class="adj-grid">
+          <div class="ctl">
+            <div class="ctl-head"><label for="size">Size</label><output id="sizeOut"></output></div>
+            <div class="size-row">
+              <button type="button" class="nudge" id="sizeDown" aria-label="Smaller">−</button>
+              <input type="range" id="size" min="-30" max="30" step="0.5" value="0" aria-describedby="sizeOut">
+              <button type="button" class="nudge" id="sizeUp" aria-label="Larger">+</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="angle">Camera angle</label><output id="angleOut"></output></div>
+            <input type="range" id="angle" min="-60" max="60" step="1" value="0">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="skew">Skew</label><output id="skewOut"></output></div>
+            <input type="range" id="skew" min="-30" max="30" step="0.5" value="0">
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="stretch">Width</label><output id="stretchOut"></output></div>
+            <input type="range" id="stretch" min="60" max="140" step="1" value="100">
+          </div>
+          </div>
+          <button type="button" class="more-btn" id="shapeReset">Reset shape</button>
+        </section>
+      <div class="stage-bar">
+        <div class="summary">
+          <div class="s1" id="sum1">PDXVERT</div>
+          <div class="s2" id="sum2"></div>
+        </div>
+        <button type="button" class="btn-ghost" id="download" disabled>Save Image</button>
+        <a class="btn-primary" id="quote" href="/quote/?wheel=Studio+Custom&amp;src=pdxvert&amp;finish=Polished+barrel%2C+silver+center%2C+gold+hardware">Request a Quote</a>
+      </div>
+      <div class="share-bar" id="shareBar">
+        <div class="share-text">
+          <div class="share-title">Share your build</div>
+          <div class="share-sub">Post it and tag <strong>@vanguardwheelco</strong></div>
+        </div>
+        <div class="share-btns">
+          <button type="button" class="share-btn share-main" id="sharePic" disabled>Share Picture</button>
+          <button type="button" class="share-btn" id="copyCaption">Copy Caption</button>
+          <button type="button" class="share-btn" id="copyLink">Copy Link</button>
+          <a class="share-btn" id="shareFb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fvanguardwheelco.com%2Fpdxvert%2F" target="_blank" rel="noopener">Facebook</a>
+          <button type="button" class="share-btn" id="shareIg" disabled>Instagram</button>
+        </div>
+        <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
@@ -297,166 +457,1219 @@
   </footer>
 
   <script>
+/* Vanguard configurator: fit a wheel around a point the customer tapped.
+   prepare(photo) finds edges once; fitAt(x, y) looks for the wheel outline centred near that point.
+   Runs on the customer's device; the photo never leaves it. */
+(function () {
+  const WORK = 480;
+  const SQUASH = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52];
+  const COS_OK = 0.8;
+  const TAN10 = [1, 2, 3, 4, 5, 6, 7, 8].map(i => Math.tan(i * Math.PI / 18));                       // an edge must point within ~37° of the radius to count
+  let P = null;
+
+  function prepare(source) {
+    const sw = source.width || source.naturalWidth, sh = source.height || source.naturalHeight;
+    const W = WORK, H = Math.round(sh * WORK / sw);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(source, 0, 0, W, H);
+    const px = cx.getImageData(0, 0, W, H).data;
+    c.width = c.height = 0;                 // free the working canvas now (iPhone Safari is slow to)
+    let g = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    g = blur(blur(g, W, H), W, H);
+    const mag = new Float32Array(W * H), gx = new Float32Array(W * H), gy = new Float32Array(W * H);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const a = g[i - W - 1], b = g[i - W], d = g[i - W + 1], e = g[i - 1], f = g[i + 1], h = g[i + W - 1], k = g[i + W], l = g[i + W + 1];
+      gx[i] = (d + 2 * f + l) - (a + 2 * e + h); gy[i] = (h + 2 * k + l) - (a + 2 * b + d);
+      mag[i] = Math.hypot(gx[i], gy[i]);
+    }
+    const sample = Array.from(mag.filter((v, i) => i % 5 === 0)).sort((a, b) => a - b);
+    const thr = Math.max(8, sample[Math.floor(sample.length * 0.86)] || 0);
+    let n = 0;
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (mag[y * W + x] > thr) n++;
+    const ex = new Float64Array(n), ey = new Float64Array(n), nx = new Float64Array(n), ny = new Float64Array(n), em = new Float64Array(n);
+    n = 0;
+    for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x;
+      if (mag[i] > thr) { ex[n] = x; ey[n] = y; nx[n] = gx[i] / mag[i]; ny[n] = gy[i] / mag[i]; em[n] = mag[i]; n++; }
+    }
+    const ems = Array.from(em).sort((a, b) => a - b);
+    const strong = ems[Math.floor(ems.length * 0.9)] || 1;
+    const st = new Float64Array(n);
+    for (let i = 0; i < n; i++) st[i] = Math.min(1, em[i] / strong);
+    P = { source, W, H, n, ex, ey, nx, ny, st };
+    return P;
+  }
+
+  // For one centre and width ratio, measure every radius at once: for each radius, which of 36 angular
+  // slices of the outline have an edge pointing along the radius. A full outline beats a short strong arc.
+  // `E` holds the edges that can matter for this width ratio, with their normals already squashed.
+  const bins = new Float32Array(400 * 36);
+  function profile(cx0, cy0, k, E, rMin, rMax, cov) {
+    const nR = rMax - rMin + 1;
+    bins.fill(0, 0, nR * 36);
+    const lo = rMin - 1.5, hi = rMax * 1.04 + 1.5, lo2 = lo > 0 ? lo * lo : 0, hi2 = hi * hi;
+    const { m, x0, y0, ux, uy, st } = E, inv = 1 / k;
+    for (let j = 0; j < m; j++) {
+      const x = (x0[j] - cx0) * inv, y = y0[j] - cy0, d2 = x * x + y * y;
+      if (d2 < lo2 || d2 > hi2) continue;
+      const d = Math.sqrt(d2), dot = ux[j] * x + uy[j] * y;
+      if ((dot < 0 ? -dot : dot) < COS_OK * d) continue;
+      // which of 36 slices around the centre (same as floor((atan2(y, x) + π) / 2π · 36), without atan2)
+      let u = -x, v = -y, q;
+      if (v >= 0 && u > 0) q = 0; else if (u <= 0 && v > 0) { q = 1; const t = u; u = v; v = -t; } else if (u < 0 && v <= 0) { q = 2; u = -u; v = -v; } else { q = 3; const t = u; u = -v; v = t; }
+      let c = 0; while (c < 8 && v >= u * TAN10[c]) c++;
+      const a = (q * 9 + c) % 36;
+      // tolerance grows with size: big close-up rims are egg-shaped from perspective, not perfect ovals
+      const tol = Math.max(1.6, d * 0.03), s = st[j];
+      let r0 = Math.ceil(d - tol), r1 = Math.floor(d + tol);
+      if (r0 < rMin) r0 = rMin; if (r1 > rMax) r1 = rMax;
+      for (let r = r0; r <= r1; r++) { const q = (r - rMin) * 36 + a; if (s > bins[q]) bins[q] = s; }
+    }
+    // half: how much of the outline has an edge at all; half: how strong those edges are
+    // (the rim-to-tyre boundary is strong and continuous; tyre lettering and reflections are weak and patchy)
+    for (let r = 0; r < nR; r++) {
+      let c = 0, sum = 0; const b = r * 36;
+      for (let a = 0; a < 36; a++) { const v = bins[b + a]; if (v > 0) { c++; sum += v; } }
+      cov[r] = 0.5 * c / 36 + 0.5 * sum / 36;
+    }
+    return cov;
+  }
+
+  // Find the wheel around a tap. tx, ty in 0..1 of the photo. Returns {x, y, size, angle} or null.
+  function fitAt(tx, ty, hintSize) {
+    if (!P) return null;
+    const { W, H } = P, X = Math.round(tx * W), Y = Math.round(ty * H);
+    const rMin = Math.round(W * 0.03), rMax = Math.round(W * 0.32);   // up to close-ups where one wheel fills the photo
+    const win = Math.round(W * 0.045);
+    const rRef = W * 0.065;                 // how far the true centre may be from the tap
+    // edges close enough to matter
+    const nearAll = [];
+    for (let n = 0; n < P.n; n++) if (Math.abs(P.ex[n] - X) < rMax + win && Math.abs(P.ey[n] - Y) < rMax + win) nearAll.push(n);
+    if (nearAll.length < 30) return null;
+    const near = Int32Array.from(nearAll), N = near.length;
+    const S = 2 * win + 1, acc = new Float32Array(S * S), cov = new Float32Array(rMax - rMin + 1);
+    const cosOk = Math.acos(COS_OK);
+    // Score one candidate centre for one width ratio (all radii); keeps the overall best.
+    let best = null;
+    const tried = new Set();
+    function score(ki, gxi, gyi, E) {
+      const key = ki * 100000 + (gyi + win) * S + (gxi + win);
+      if (tried.has(key)) return -Infinity;
+      tried.add(key);
+      const k = SQUASH[ki], cx0 = X + gxi, cy0 = Y + gyi;
+      profile(cx0, cy0, k, E, rMin, rMax, cov);
+      const dist = Math.hypot(cx0 - X, cy0 - Y) / win;
+      let top = -Infinity;
+      for (let r = rMin; r <= rMax; r++) {
+        const sc = cov[r - rMin];
+        if (sc < 0.45) continue;
+        const sizePen = hintSize ? Math.abs(Math.log(r / (hintSize * W / 200))) * 0.25 : 0;
+        // prefer: full outlines, close to the tap, the larger of near-equal outlines (the wheel, not the
+        // centre cap), and straight-on unless a turned fit is clearly better
+        // size prior: wheels in a car photo are rarely smaller than ~7% of its width across
+        // very large outlines (over ~30% of the photo's width across) need to earn it: close-ups yes, stray arcs no
+        const bigPen = Math.max(0, r / W - 0.15) * 1.2;
+        const total = sc - 0.15 * dist - sizePen + 0.35 * Math.min(1, r / rRef) - 0.1 * (1 - k) - bigPen;
+        if (total > top) top = total;
+        if (!best || total > best.total) best = { total, sc, x: cx0, y: cy0, k, r };
+      }
+      return top;
+    }
+    const step = Math.max(2, Math.round(win / 5));
+    const Es = [], seeds = [], keep = new Int32Array(N);
+    for (let ki = 0; ki < SQUASH.length; ki++) {
+      const k = SQUASH[ki];
+      // edges that can matter for some centre in the window: right distance and roughly facing the tap
+      const Ek = { m: 0, x0: new Float64Array(N), y0: new Float64Array(N), ux: new Float64Array(N), uy: new Float64Array(N), st: new Float64Array(N) };
+      const shift = Math.hypot(win / k, win) + 1, lo = rMin - 1.5 - shift, hi = rMax * 1.04 + 1.5 + shift;
+      let m = 0;
+      for (let q = 0; q < N; q++) {
+        const n = near[q], x = (P.ex[n] - X) / k, y = P.ey[n] - Y, d = Math.hypot(x, y);
+        if (d < lo || d > hi) continue;
+        const mx = P.nx[n] * k, my = P.ny[n], ml = Math.hypot(mx, my), ux = mx / ml, uy = my / ml;
+        if (d > shift + 1) {
+          // the radius direction can only swing by asin(shift / d) between centres in the window
+          const c = Math.abs(ux * x + uy * y) / d, ang = Math.acos(Math.min(1, c));
+          if (ang > cosOk + Math.asin(Math.min(1, shift / d)) + 0.02) continue;
+        }
+        Ek.x0[m] = P.ex[n]; Ek.y0[m] = P.ey[n]; Ek.ux[m] = ux; Ek.uy[m] = uy; Ek.st[m] = P.st[n]; keep[m] = n; m++;
+      }
+      Ek.m = m; Es.push(Ek);
+      // vote for centres near the tap: each edge votes along its normal, but only radii that land in the window
+      acc.fill(0);
+      for (let q = 0; q < Ek.m; q++) {
+        const n = keep[q];
+        let dx = P.nx[n] * k, dy = P.ny[n]; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+        const ex = P.ex[n], exk = ex / k, ey = P.ey[n];
+        for (let s = -1; s <= 1; s += 2) {
+          // radii where the vote point is (roughly) inside the window; the exact test below decides
+          let r0 = rMin, r1 = rMax;
+          const bx = s * dx * k, by = s * dy;
+          if (Math.abs(bx) < 1e-6) { if (Math.abs(ex - X) > win + 1) continue; }
+          else { let p = (X - win - 1 - ex) / bx, t = (X + win + 1 - ex) / bx; if (p > t) { const z = p; p = t; t = z; } if (Math.ceil(p) > r0) r0 = Math.ceil(p); if (Math.floor(t) < r1) r1 = Math.floor(t); }
+          if (Math.abs(by) < 1e-6) { if (Math.abs(ey - Y) > win + 1) continue; }
+          else { let p = (Y - win - 1 - ey) / by, t = (Y + win + 1 - ey) / by; if (p > t) { const z = p; p = t; t = z; } if (Math.ceil(p) > r0) r0 = Math.ceil(p); if (Math.floor(t) < r1) r1 = Math.floor(t); }
+          for (let r = r0; r <= r1; r++) {
+            const ux = Math.round((exk + s * r * dx) * k) - X + win, uy = Math.round(ey + s * r * dy) - Y + win;
+            if (ux >= 0 && uy >= 0 && ux < S && uy < S) acc[uy * S + ux] += 1;
+          }
+        }
+      }
+      // coarse pass: the strongest few voted centres plus every other point of the search grid
+      const peaks = Array.from(acc.keys()).sort((p, q) => acc[q] - acc[p]).slice(0, 12).filter(id => acc[id] >= 3);
+      for (const id of peaks) seeds.push([score(ki, (id % S) - win, Math.floor(id / S) - win, Ek), ki, (id % S) - win, Math.floor(id / S) - win]);
+      for (let gy = -win; gy <= win; gy += 2 * step) for (let gx = -win; gx <= win; gx += 2 * step) seeds.push([score(ki, gx, gy, Ek), ki, gx, gy]);
+    }
+    // fine pass: the full search grid (and the neighbouring width ratios) around the best few coarse results
+    seeds.sort((p, q) => q[0] - p[0]);
+    for (const [, ki, cx, cy] of seeds.slice(0, 4)) {
+      for (let kj = Math.max(0, ki - 1); kj <= Math.min(SQUASH.length - 1, ki + 1); kj++)
+        for (let gy = -win; gy <= win; gy += step) for (let gx = -win; gx <= win; gx += step)
+          if (Math.abs(gx - cx) <= 2 * step && Math.abs(gy - cy) <= 2 * step) score(kj, gx, gy, Es[kj]);
+    }
+    if (!best) return null;
+    return {
+      x: best.x / W, y: best.y / H,
+      size: 2 * best.r / W * 100,
+      angle: -Math.round(Math.acos(Math.min(1, best.k)) * 180 / Math.PI),
+      confidence: best.sc
+    };
+  }
+
+  function blur(src, W, H) {
+    const t = new Float32Array(W * H), o = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; t[i] = (src[i - 1] + 2 * src[i] + src[i + 1]) / 4; }
+    for (let y = 1; y < H - 1; y++) for (let x = 0; x < W; x++) { const i = y * W + x; o[i] = (t[i - W] + 2 * t[i] + t[i + W]) / 4; }
+    return o;
+  }
+  window.WheelFit = { prepare, fitAt };
+})();
+  </script>
+  <script>
   (function () {
     /* ---------- Menu ---------- */
-    const toggle = document.querySelector('.menu-toggle'), nav = document.getElementById('site-nav');
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('site-nav');
     toggle.addEventListener('click', () => {
       const isOpen = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', isOpen);
       toggle.textContent = isOpen ? '✕' : '☰';
     });
 
-    const $ = id => document.getElementById(id);
-    const FACE = '/pdxvert/', MODELS = '/pdxvert/models/';
-    // Finishes: [name, colour, metalness, roughness]. The models name their recolourable parts
-    // 'metal' and 'insert' (BRD) and 'center' (Torquent). Same choices as the configurator.
-    // The PDXVERT is this page's only wheel, in one finish. It isn't on the quote form's list, so quotes come in as Studio Custom.
+    // Wheel images live in /pdxvert/wheels/. Local file preview needs a relative path;
+    // on the live site an absolute path works whether the URL ends in /pdxvert or /pdxvert/.
+    const WHEEL_DIR = location.protocol === 'file:' ? 'wheels/' : '/pdxvert/wheels/';
+    // Colour choices: [name, swatch colour]. '' = the colour as rendered. Edit freely.
+    // The swatch is roughly how the finished part looks; the page tints the part to match (any colour works, plus Custom).
     const WHEELS = [
-      { id: 'PDXVERT', model: 'pdxvert', look: 'Polished barrel  ·  Silver center  ·  Gold hardware', quoteAs: 'Studio Custom', finish: 'Polished barrel, silver center, gold hardware' }
+      // the PDXVERT (from E36 ideation 2.step), the only wheel here, in one finish
+      { id: 'PDXVERT', img: WHEEL_DIR + 'pdxvert-face.webp', frames: WHEEL_DIR + 'pdxvert', spokes: 5,
+        look: 'Polished barrel  ·  Silver center  ·  Gold hardware', quoteAs: 'Studio Custom', finish: 'Polished barrel, silver center, gold hardware' }
     ];
-    const looks = {};                       // 'BRD.insert' -> { name, hex, metal, rough, custom }
-    WHEELS.forEach(w => (w.parts || []).forEach(p => { const c = p.colors[0]; looks[w.id + '.' + p.key] = { name: c[0], hex: c[1], metal: c[2] ?? p.metal, rough: c[3] ?? p.rough }; }));
 
-    const viewer = $('viewer');
-    let wheel = WHEELS[0];
-    const pre = new URLSearchParams(location.search).get('wheel');
-    if (pre) wheel = WHEELS.find(w => w.id.toLowerCase() === pre.toLowerCase()) || wheel;
+    /* ---------- State ---------- */
+    const state = {
+      wheel: 'PDXVERT', photo: null,
+      wheels: [ { x: .22, y: .7, size: 17, angle: 0, tilt: 0, spin: 0 }, { x: .78, y: .7, size: 17, angle: 0, tilt: 0, spin: 0 } ],
+      active: 0, link: true, shade: 100,   // original wheel always fully hidden
+      placing: null, tapped: [],
+      lens: 'far'                         // 'far' = whole-car photo, 'close' = close-up of one wheel (wide-angle perspective)
+    };
+    // While the customer is dragging or moving a slider, hide the selection marks so the wheel's edge stays visible.
+    let adjustTimer = 0; state.adjusting = false;
+    function adjust(hold) { state.adjusting = true; clearTimeout(adjustTimer); if (!hold) adjustTimer = setTimeout(() => { state.adjusting = false; draw(); }, 900); }
+    const $ = id => document.getElementById(id);
+    const canvas = $('stage'), ctx = canvas.getContext('2d');
+    const wheelImgs = {};
 
-    function finishText(w) {
-      return (w.parts || []).map(p => { const l = looks[w.id + '.' + p.key]; return l.name + ' ' + p.short; }).join(', ');
-    }
-
-    /* ---------- the 3D model ---------- */
-    function applyLook() {
-      const m = viewer.model; if (!m) return;
-      (wheel.parts || []).forEach(p => {
-        const mat = m.getMaterialByName(p.material), l = looks[wheel.id + '.' + p.key];
-        if (!mat || !l) return;
-        const pbr = mat.pbrMetallicRoughness;
-        pbr.setBaseColorFactor(l.hex);
-        pbr.setMetallicFactor(l.metal); pbr.setRoughnessFactor(l.rough);
-      });
-    }
-    viewer.addEventListener('load', () => { applyLook(); setTimeout(() => checkAR(true), 50); });
-
-    function showWheel(w, first) {
-      wheel = w;
-      if (!first) {
-        viewer.poster = FACE + w.model + '-face.webp';
-        viewer.src = MODELS + w.model + '.glb';
-        viewer.alt = '3D model of the ' + w.id + ' forged wheel';
-      }
-      document.querySelectorAll('.wheel-opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === w.id));
-      $('nowName').textContent = w.id;
-      buildColors(); updateText();
-      const u = new URL(location.href); u.searchParams.set('wheel', w.id); history.replaceState(null, '', u);
-      drawQR();
-      if (!first && window.gtag) gtag('event', 'view_3d_wheel', { wheel: w.id });
-    }
-
-    /* ---------- step 1: designs ---------- */
+    /* ---------- Wheels ---------- */
+    const grid = $('wheelGrid');
     WHEELS.forEach(w => {
+      const im = new Image(); im.onload = () => draw(); im.src = w.img; wheelImgs[w.id] = im;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'wheel-opt'; b.dataset.id = w.id; b.setAttribute('aria-pressed', 'false');
-      b.innerHTML = '<img src="' + FACE + w.model + '-face.webp" alt="" loading="lazy"><div class="wn">' + w.id + '</div>' + (w.price ? '<div class="wp">From <b>' + w.price + '</b> / wheel</div>' : '');
-      b.addEventListener('click', () => { if (wheel !== w) showWheel(w); });
-      $('wheelGrid').appendChild(b);
+      b.type = 'button'; b.className = 'wheel-opt'; b.dataset.id = w.id;
+      b.setAttribute('aria-pressed', w.id === state.wheel);
+      b.innerHTML = (w.frames ? '<span class="badge3d" hidden>3D</span>' : '') + '<img src="' + w.img + '" alt="" loading="lazy"><div class="wn">' + w.id + '</div>' + (w.price ? '<div class="wp">From <b>' + w.price + '</b> / wheel</div>' : '');
+      b.addEventListener('click', () => {
+        state.wheel = w.id;
+        grid.querySelectorAll('.wheel-opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === w.id));
+        updateSummary(); update3dUI(); updateColorUI(); draw();
+      });
+      grid.appendChild(b);
     });
 
-    /* ---------- step 2: finishes ---------- */
-    function buildColors() {
-      const box = $('colorPick'); box.innerHTML = '';
-      box.hidden = !wheel.parts;          // SC1 and Taza come in one finish: no colour choice, as on the configurator
-      if (!wheel.parts) return;
-      wheel.parts.forEach(part => {
-        const key = wheel.id + '.' + part.key, cur = looks[key];
+    /* ---------- Colour: BRD insert colour and metal finish, Torquent centre colour ---------- */
+    state.colors = {};
+    const colorKey = (def, t) => def.id + '.' + t.key;
+    WHEELS.forEach(w => (w.tints || []).forEach(t => { state.colors[colorKey(w, t)] = { name: t.colors[0][0], hex: t.colors[0][1] }; }));
+    // the colours chosen for a wheel, in the order its options are shown
+    const looks = def => (def.tints || []).map(t => ({ t, c: state.colors[colorKey(def, t)] })).filter(l => l.c);
+    function updateColorUI() {
+      const def = WHEELS.find(x => x.id === state.wheel), box = $('colorPick');
+      box.hidden = !def.tints;
+      box.innerHTML = '';
+      if (!def.tints) return;
+      def.tints.forEach(t => {
+        const key = colorKey(def, t), cur = state.colors[key];
         const g = document.createElement('div'); g.className = 'cp-group';
         const head = document.createElement('div'); head.className = 'cp-head';
-        const lab = document.createElement('span'); lab.textContent = part.label;
+        const lab0 = document.createElement('span'); lab0.textContent = t.label;
         const out = document.createElement('output'); out.textContent = cur.name;
-        head.append(lab, out);
-        const sw = document.createElement('div'); sw.className = 'cp-swatches'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', part.label);
-        part.colors.forEach(([name, hex, metal, rough]) => {
+        head.append(lab0, out);
+        const sw = document.createElement('div'); sw.className = 'cp-swatches'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', t.label);
+        t.colors.forEach(([name, hex]) => {
           const b = document.createElement('button');
-          b.type = 'button'; b.title = name; b.setAttribute('aria-label', part.label + ': ' + name);
-          b.style.background = hex; b.setAttribute('aria-pressed', !cur.custom && cur.name === name);
-          b.addEventListener('click', () => { looks[key] = { name, hex, metal: metal ?? part.metal, rough: rough ?? part.rough }; buildColors(); updateText(); applyLook(); });
+          b.type = 'button'; b.title = name; b.setAttribute('aria-label', t.label + ': ' + name);
+          b.style.background = hex || '#f4f2ec';
+          b.setAttribute('aria-pressed', !cur.custom && cur.name === name);
+          b.addEventListener('click', () => { state.colors[key] = { name, hex }; updateColorUI(); updateSummary(); draw(); });
           sw.appendChild(b);
         });
-        if (part.custom !== false) {
-          const l = document.createElement('label'), inp = document.createElement('input');
-          l.className = 'cp-custom' + (cur.custom ? ' on' : ''); l.title = 'Custom color';
-          inp.type = 'color'; inp.value = cur.custom ? cur.hex : '#808080'; inp.setAttribute('aria-label', part.label + ': custom color');
+        if (t.custom !== false) {
+          const lab = document.createElement('label'), inp = document.createElement('input');
+          lab.className = 'cp-custom' + (cur.custom ? ' on' : ''); lab.title = 'Custom color';
+          inp.type = 'color'; inp.value = cur.custom ? cur.hex : '#808080'; inp.setAttribute('aria-label', t.label + ': custom color');
           inp.addEventListener('input', () => {
-            looks[key] = { name: 'Custom ' + inp.value.toUpperCase(), hex: inp.value, metal: part.metal, rough: part.rough, custom: true };
-            out.textContent = looks[key].name; l.classList.add('on');
+            state.colors[key] = { name: 'Custom ' + inp.value.toUpperCase(), hex: inp.value, custom: true };
+            out.textContent = state.colors[key].name; lab.classList.add('on');
             sw.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false));
-            updateText(); applyLook();
+            updateSummary(); draw();
           });
-          l.appendChild(inp); sw.appendChild(l);
+          lab.appendChild(inp); sw.appendChild(lab);
         }
         g.append(head, sw); box.appendChild(g);
       });
     }
-    function updateText() {
-      const f = finishText(wheel);
-      // as the configurator's summary: "Black inserts  ·  Silver metal  ·  From $836 / wheel"
-      $('nowFinish').textContent = (wheel.parts || []).map(p => looks[wheel.id + '.' + p.key].name + ' ' + p.short + '  ·  ').join('') + (wheel.price ? 'From ' + wheel.price + ' / wheel' : wheel.look);
-      const q = new URLSearchParams({ wheel: wheel.quoteAs || wheel.id, src: 'pdxvert' }); if (f || wheel.finish) q.set('finish', f || wheel.finish);
-      $('toQuote').href = '/quote/?' + q;
-      $('arAndroidNote').hidden = !(androidHandOff && !isStandard(wheel));
+    // The chosen colour applied to a picture: the mask pictures mark which parts take it.
+    const tintCache = new Map(), scratchA = document.createElement('canvas'), scratchB = document.createElement('canvas');
+    const maskUrl = (k, t) => frameUrl({ ...k, base: t.mask + LENS[state.lens].dir });
+    function tinted(pre, def) {
+      const ls = looks(def).filter(l => l.c.hex);
+      if (!ls.length) return pre.im;
+      const masks = ls.map(l => loadFrame(maskUrl(pre.k, l.t))), have = masks.map(m => m.complete && m.naturalWidth);
+      const key = frameUrl(pre.k) + '|' + ls.map((l, i) => l.t.key + l.c.hex + (have[i] ? 'm' : 'w')).join('|');
+      let out = tintCache.get(key);
+      if (out) { tintCache.delete(key); tintCache.set(key, out); return out; }   // most recently used last
+      const n = pre.im.naturalWidth || pre.im.width;
+      out = pre.im;
+      ls.forEach((l, i) => {
+        if (!have[i] && l.t.untilMask !== 'whole') return;
+        const next = tintLayer(out, have[i] ? masks[i] : null, n, l.c.hex.replace('#', ''), l.t);
+        if (next !== out && out !== pre.im) out.width = out.height = 0;
+        out = next;
+      });
+      if (out === pre.im) return out;
+      tintCache.set(key, out);
+      if (tintCache.size > 24) { const k0 = tintCache.keys().next().value, old = tintCache.get(k0); tintCache.delete(k0); old.width = old.height = 0; }
+      return out;
+    }
+    // One part recoloured: `mask` marks the part (null = the whole wheel). Returns a new canvas.
+    function tintLayer(src, mask, n, hex, t) {
+      const rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+      if (t.depth && mask) return paintWithDepth(src, mask, n, rgb, t);
+      const m = rgb.map(v => Math.min(2, v / t.ref)), boost = Math.max(...m) > 1;
+      const tc = scratchA; tc.width = tc.height = n; const y = tc.getContext('2d');
+      y.drawImage(src, 0, 0, n, n);
+      y.globalCompositeOperation = 'multiply';
+      y.fillStyle = 'rgb(' + m.map(v => Math.round(255 * v * (boost ? 0.5 : 1))).join(',') + ')';
+      y.fillRect(0, 0, n, n);
+      if (boost) { const u = scratchB; u.width = u.height = n; u.getContext('2d').drawImage(tc, 0, 0); y.globalCompositeOperation = 'lighter'; y.drawImage(u, 0, 0); }   // brighter than rendered: double it
+      y.globalCompositeOperation = 'destination-in';
+      y.drawImage(mask || src, 0, 0, n, n);
+      const out = document.createElement('canvas'); out.width = out.height = n; const x = out.getContext('2d');
+      x.drawImage(src, 0, 0, n, n); x.drawImage(tc, 0, 0);
+      return out;
     }
 
-    /* ---------- step 3: AR on phones, a QR code on computers ---------- */
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat/i.test(navigator.userAgent);
-    // `settled`: the model has loaded, so the viewer has finished working out whether this device can do AR
-    function checkAR(settled) {
-      const can = viewer.canActivateAR;
-      $('arPhone').hidden = !can;
-      $('arDesktop').hidden = can || isIOS || isAndroid;
-      if (can) $('arMsg').textContent = '';
-      else if (!settled) return;
-      else if ((isIOS || isAndroid) && inApp) $('arMsg').textContent = 'To see it in your space, open this page in ' + (isIOS ? 'Safari' : 'Chrome') + ' (use the ••• menu above).';
-      else if (isIOS) $('arMsg').textContent = 'Open this page in Safari to see it in your space.';
-      else if (isAndroid) $('arMsg').textContent = 'This phone can\u2019t show it in your space, but you can still spin it here.';
+    // Colour a part that was rendered in white paint. White paint shows little shading, and simply scaling it to a
+    // colour keeps that flat look, so the shading is deepened (raised to the power `depth`, after a light smoothing
+    // that keeps picture grain from being deepened too), and the brightest parts get a little uncoloured gloss,
+    // the way a painted surface reflects light. The middle shade of the part comes out as the chosen colour.
+    function paintWithDepth(im, mask, n, rgb, opt) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      x.drawImage(mask, 0, 0, n, n); const ma = x.getImageData(0, 0, n, n).data;
+      x.clearRect(0, 0, n, n); x.drawImage(im, 0, 0, n, n);
+      const img = x.getImageData(0, 0, n, n), d = img.data, N = n * n;
+      const w = new Float32Array(N), lw = new Float32Array(N), hist = new Uint32Array(256);
+      let cnt = 0;
+      for (let i = 0, j = 0; i < N; i++, j += 4) {
+        const a = ma[j + 3] / 255; if (!a) continue;
+        const L = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2];
+        w[i] = a; lw[i] = L * a;
+        if (a > 0.5 && d[j + 3] > 200) { hist[L | 0]++; cnt++; }
+      }
+      if (!cnt) return im;
+      let med = 128; for (let v = 0, acc = 0; v < 256; v++) { acc += hist[v]; if (acc >= cnt / 2) { med = Math.max(1, v); break; } }
+      // 3x3 smoothing inside the part only, as a sideways pass then an up-down pass
+      const hw = new Float32Array(N), hl = new Float32Array(N);
+      for (let y = 0; y < n; y++) { const r = y * n;
+        for (let xx = 0; xx < n; xx++) { const i = r + xx;
+          hw[i] = w[i] + (xx > 0 ? w[i - 1] : 0) + (xx < n - 1 ? w[i + 1] : 0);
+          hl[i] = lw[i] + (xx > 0 ? lw[i - 1] : 0) + (xx < n - 1 ? lw[i + 1] : 0); } }
+      // shade and gloss looked up from tables over the shade range 0 .. 2 (1 = the part's middle shade)
+      const STEPS = 1024, shadeT = new Float32Array(STEPS + 1), glossT = new Float32Array(STEPS + 1), gl = (opt.gloss || 0) * 255;
+      for (let q = 0; q <= STEPS; q++) { const sv = q * 2 / STEPS; shadeT[q] = Math.pow(Math.max(sv, 0.001), opt.depth); glossT[q] = Math.min(1, Math.max(0, (sv - 1.03) / 0.05)) * gl; }
+      const toQ = STEPS / 2 / med;
+      for (let i = 0; i < N; i++) {
+        const a = w[i]; if (!a) continue;
+        const up = i >= n ? i - n : -1, dn = i < N - n ? i + n : -1;
+        const ws = hw[i] + (up >= 0 ? hw[up] : 0) + (dn >= 0 ? hw[dn] : 0);
+        const ls = hl[i] + (up >= 0 ? hl[up] : 0) + (dn >= 0 ? hl[dn] : 0);
+        const q = Math.min(STEPS, Math.round(ls / ws * toQ)), sh = shadeT[q], g = glossT[q], j = i * 4;
+        d[j]     = d[j]     * (1 - a) + Math.min(255, rgb[0] * sh + g) * a;
+        d[j + 1] = d[j + 1] * (1 - a) + Math.min(255, rgb[1] * sh + g) * a;
+        d[j + 2] = d[j + 2] * (1 - a) + Math.min(255, rgb[2] * sh + g) * a;
+      }
+      x.putImageData(img, 0, 0);
+      return cv;
     }
-    // Android phones without built-in browser AR hand the model to Google's viewer, which can't read compressed
-    // models. They get a plain copy (models/<w>-android.glb), shown in the standard finish.
-    let androidHandOff = isAndroid;
-    if (isAndroid && navigator.xr && navigator.xr.isSessionSupported)
-      navigator.xr.isSessionSupported('immersive-ar').then(ok => { androidHandOff = !ok; updateText(); }).catch(() => {});
-    function isStandard(w) { return (w.parts || []).every(p => { const l = looks[w.id + '.' + p.key]; return !l.custom && l.name === p.colors[0][0]; }); }
 
-    $('arBtn').addEventListener('click', () => {
-      $('arMsg').textContent = isIOS ? 'Getting ' + wheel.id + ' ready\u2026' : '';
-      if (window.gtag) gtag('event', 'view_3d_ar', { wheel: wheel.id, finish: finishText(wheel) || 'standard' });
-      if (androidHandOff) {   // the viewer reads the address as AR starts, so swap it in for that moment only
-        const shown = viewer.src;
-        viewer.src = MODELS + wheel.model + '-android.glb';
-        viewer.activateAR();
-        viewer.src = shown;
-      } else viewer.activateAR();
-      setTimeout(() => { if ($('arMsg').textContent.startsWith('Getting')) $('arMsg').textContent = ''; }, 6000);
+    /* ---------- Step 2: photo ---------- */
+    const fileIn = $('file'), drop = $('dropzone');
+    fileIn.addEventListener('change', e => { const f = e.target.files[0]; if (f) loadPhoto(f); e.target.value = ''; });
+    ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadPhoto(f); });
+    // allow dropping straight onto the stage too
+    $('stageWrap').addEventListener('dragover', e => e.preventDefault());
+    $('stageWrap').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadPhoto(f); });
+
+    function loadPhoto(file) {
+      if (file.type && !file.type.startsWith('image/')) { alertText('That file is not an image.'); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        // Cap working resolution for speed + memory on phones
+        const MAX = 2000, s = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+        const off = document.createElement('canvas');
+        off.width = Math.round(img.naturalWidth * s); off.height = Math.round(img.naturalHeight * s);
+        off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+        URL.revokeObjectURL(url);
+        if (state.photo) state.photo.width = state.photo.height = 0;   // free the previous photo now (iPhone Safari is slow to)
+        forgetUndo();
+        state.photo = off;
+        canvas.width = off.width; canvas.height = off.height;
+        $('empty').style.display = 'none';
+        canvas.classList.add('show');
+        try { window.WheelFit && window.WheelFit.prepare(off); } catch (e) { console.warn('Wheel fitting unavailable', e); }
+        try { prepareLight(off); } catch (e) { lightSrc = null; console.warn('Lighting detector unavailable', e); }
+        startTapping();
+        $('uploadLabel').textContent = 'Change photo';
+        draw();
+        if (window.matchMedia('(max-width: 960px)').matches) window.scrollTo({ top: document.querySelector('.cfg-stage').getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' });
+        else window.scrollTo({ top: document.querySelector('.cfg').getBoundingClientRect().top + window.scrollY - 56, behavior: 'smooth' });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); alertText('Could not read that photo. Try a JPG or PNG.'); };
+      img.src = url;
+    }
+    function alertText(msg) { $('uploadLabel').textContent = msg; }
+
+    function resetPlacement() {
+      const ar = state.photo ? state.photo.width / state.photo.height : 1.6;
+      // Default guess for a side shot: wheels near the bottom third, ~17% of width across
+      state.wheels = [
+        { x: .2,  y: ar > 1.2 ? .7 : .62, size: 17, angle: 0, tilt: 0, spin: 0 },
+        { x: .8,  y: ar > 1.2 ? .7 : .62, size: 17, angle: 0, tilt: 0, spin: 0 }
+      ];
+      syncControls();
+      $('hint').textContent = 'Drag each wheel onto its hub';
+    }
+
+    /* ---------- Tap to place ---------- */
+    function startTapping() {
+      state.placing = 0; state.tapped = []; state.tapToken = (state.tapToken || 0) + 1; state.fitting = false; state.pendingTap = null;
+      canvas.classList.add('placing');
+      $('fitStep').classList.add('locked'); $('fitStep').inert = true;
+      $('download').disabled = $('sharePic').disabled = $('shareIg').disabled = true;
+      $('skipTap').hidden = false;
+      $('skipTap').textContent = 'Skip, place them for me';
+      setHint('Tap the center of the front wheel', true);
+      draw();
+    }
+    function finishPlacing(wheels, linked, msg) {
+      wheels.forEach(w => { w.base = w.placed = w.size; });   // the size slider's middle: "as placed"
+      state.wheels = wheels; state.placing = null; state.tapped = [];
+      state.link = linked; $('link').checked = linked;
+      canvas.classList.remove('placing');
+      $('fitStep').classList.remove('locked'); $('fitStep').inert = false;
+      $('download').disabled = $('sharePic').disabled = $('shareIg').disabled = false;
+      $('skipTap').hidden = true;
+      setActive(0);
+      setHint(msg, false);
+      draw();
+      settle(true);   // the placement is a step of its own, even if the next change comes straight after
+    }
+    function placeTap(p) {
+      if (state.fitting) return;
+      state.fitting = true; state.pendingTap = p;
+      const token = state.tapToken, hint = $('hint').textContent;
+      setHint('Finding the wheel…', true); draw();
+      // let the marker and hint appear before the fitting (the heavy part) runs
+      requestAnimationFrame(() => setTimeout(() => {
+        state.fitting = false; state.pendingTap = null;
+        if (token !== state.tapToken || state.placing === null) { draw(); return; }
+        setHint(hint, true); fitTap(p);
+      }, 20));
+    }
+    function fitTap(p) {
+      const prev = state.tapped[0];
+      let f = null;
+      try { f = window.WheelFit ? window.WheelFit.fitAt(p.x, p.y, prev ? prev.size : null) : null; } catch (e) { console.warn(e); }
+      const w = f ? { x: f.x, y: f.y, size: Math.max(4, Math.min(70, f.size)), angle: 0, tilt: 0, spin: 0, squash: f.angle,
+                      // where the customer tapped (the hub) relative to the rim outline, in wheel radii
+                      hubOff: (p.x - f.x) / (f.size / 200) }
+                  : { x: p.x, y: p.y, size: prev ? prev.size : 15, angle: 0, tilt: 0, spin: 0, squash: 0, hubOff: 0 };
+      state.tapped.push(w);
+      if (window.gtag) gtag('event', 'configurator_tap', { fitted: !!f });
+      if (state.tapped.length < 2) {
+        state.placing = 1;
+        setHint('Now tap the center of the rear wheel', true);
+        $('skipTap').textContent = 'Only one wheel in this photo';
+        draw(); return;
+      }
+      const pair = state.tapped.slice();               // tapped in order: [front, rear]
+      setLens('far');
+      pair.forEach(turnFromTap);
+      finishPlacing(pair, false, 'Drag or resize to fine-tune');
+    }
+    // A turned wheel shows its recessed hub shifted toward the side where you see into the barrel.
+    // That gives the turning direction; the outline's roundness (whole car) or the hub shift (close-up) gives the amount.
+    function turnFromTap(w) {
+      const off = w.hubOff || 0, L = LENS[state.lens];
+      const ratio = Math.cos(Math.abs(w.squash || 0) * Math.PI / 180);   // fitted outline width / height
+      // amount: the turn whose outline (with this lens's perspective) is as oval as the one fitted in the photo
+      let mag = 0, bestErr = Infinity;
+      for (let a = 0; a <= 60; a += 3) { const b = outlineBox(lipOutline(a, 0, L)), e = Math.abs(b.w / b.h - ratio); if (e < bestErr) { bestErr = e; mag = a; } }
+      if (mag < 6 && Math.abs(off) > 0.06) mag = Math.min(45, Math.asin(Math.min(1, Math.abs(off) / 0.4)) * 180 / Math.PI);
+      // direction: hub shifted right means we're looking into the barrel on the right
+      const dir = off > 0.015 ? -1 : off < -0.015 ? 1 : -1;
+      w.angle = Math.max(-60, Math.min(60, Math.round(dir * mag)));
+    }
+    $('skipTap').addEventListener('click', () => {
+      if (state.fitting) return;
+      if (state.placing === 1 && state.tapped.length === 1) {
+        // close-up of a single wheel
+        const w = state.tapped[0];
+        setLens('close');
+        turnFromTap(w);
+        finishPlacing([w, { ...w, off: true }], false, 'Drag or resize to fine-tune');
+        return;
+      }
+      resetPlacement(); finishPlacing(state.wheels, true, 'Drag each wheel onto its hub');
     });
-    viewer.addEventListener('ar-status', e => {
-      if (e.detail.status === 'failed') $('arMsg').textContent = 'Couldn\u2019t open the camera view. Check that this browser can use your camera and try again.';
-      if (e.detail.status === 'session-started') $('arMsg').textContent = '';
+    function setHint(t, tap) { const h = $('hint'); h.textContent = t; h.classList.add('show'); h.classList.toggle('tap', !!tap); }
+
+    /* ---------- Step 4: controls ---------- */
+    const ctl = { size: $('size'), angle: $('angle'), skew: $('skew'), stretch: $('stretch') };
+    document.querySelectorAll('#wheelSeg button').forEach(b => b.addEventListener('click', () => setActive(+b.dataset.target)));
+    function setLens(l) {
+      state.lens = l;
+      update3dUI(); draw();
+    }
+    function setActive(i) {
+      state.active = i;
+      document.querySelectorAll('#wheelSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.target === i));
+      // close-up of one wheel: no front / rear to choose
+      const single = !!(state.wheels[1] && state.wheels[1].off), [b0, b1] = document.querySelectorAll('#wheelSeg button');
+      b0.textContent = single ? 'Wheel' : 'Front wheel'; b1.hidden = single; $('swapFR').hidden = single;
+      syncControls(); draw();
+    }
+    $('link').addEventListener('change', e => {
+      state.link = e.target.checked;
+      if (state.link) { const a = state.wheels[state.active], o = state.wheels[1 - state.active]; o.angle = a.angle; o.tilt = a.tilt; o.spin = a.spin; o.skew = a.skew; o.stretch = a.stretch; draw(); }
+    });
+    // Size: the slider fine-tunes around a base size (-30% .. +30%); - / + nudge by 1% with no limit.
+    // Letting go of the slider at either end re-centres it, so a second drag goes further.
+    // The readout always counts from the size the wheel was placed at.
+    // Linked wheels scale by the same proportion, so a nearer wheel stays bigger than a farther one.
+    const SIZE_MIN = 4, SIZE_MAX = 70, REL = 30;
+    function baseOf(w) { if (!w.base) w.base = w.size; return w.base; }
+    function placedOf(w) { if (!w.placed) w.placed = baseOf(w); return w.placed; }
+    function scaleSize(w, factor) {
+      w.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, w.size * factor));
+      const rel = (w.size / baseOf(w) - 1) * 100;
+      if (Math.abs(rel) > REL + 0.01) w.base = w.size; // past the slider's end: re-centre it on the new size
+    }
+    function resize(i, factor) {
+      scaleSize(state.wheels[i], factor);
+      if (state.link) scaleSize(state.wheels[1 - i], factor);
+    }
+    ctl.size.addEventListener('input', () => {
+      const w = state.wheels[state.active], target = baseOf(w) * (1 + +ctl.size.value / 100);
+      resize(state.active, target / w.size);
+      adjust(); syncOutputs(); draw();
+    });
+    ctl.size.addEventListener('change', () => {
+      if (Math.abs(+ctl.size.value) < REL) return;
+      [state.wheels[state.active], state.link ? state.wheels[1 - state.active] : null].forEach(w => { if (w) w.base = w.size; });
+      syncControls();
+    });
+    [['sizeDown', 1 / 1.01], ['sizeUp', 1.01]].forEach(([id, f]) => $(id).addEventListener('click', () => {
+      resize(state.active, f); adjust(); syncControls(); draw();
+    }));
+    ['angle','skew','stretch'].forEach(k => ctl[k].addEventListener('input', () => {
+      const v = +ctl[k].value;
+      state.wheels[state.active][k] = v;
+      if (state.link) state.wheels[1 - state.active][k] = v;
+      adjust(); syncOutputs(); draw();
+    }));
+    // Sliders on touch screens. iPhone Safari only moves a slider when the finger lands exactly on its knob,
+    // and other browsers move it even when the finger is only scrolling the page. So on touch screens the slider
+    // itself ignores the finger (CSS above) and this follows it instead: a tap jumps the knob there, a sideways
+    // drag follows the finger, and an up/down swipe is left to scroll the page.
+    const TOUCH_KNOB = 26;
+    Object.values(ctl).forEach(input => {
+      const host = input.parentElement;
+      let t = null;
+      const setTo = x => {
+        const r = input.getBoundingClientRect(), min = +input.min, max = +input.max, step = +input.step || 1;
+        const f = Math.min(1, Math.max(0, (x - r.left - TOUCH_KNOB / 2) / (r.width - TOUCH_KNOB)));
+        const v = Math.min(max, Math.max(min, min + Math.round(f * (max - min) / step) * step));
+        if (+input.value !== v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      host.addEventListener('pointerdown', e => {
+        if (getComputedStyle(input).pointerEvents !== 'none' || e.target.closest('button') || !e.isPrimary) return;
+        const r = input.getBoundingClientRect();
+        if (e.clientX < r.left - 6 || e.clientX > r.right + 6 || Math.abs(e.clientY - (r.top + r.height / 2)) > r.height / 2 + 8) return;
+        t = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+      });
+      host.addEventListener('pointermove', e => {
+        if (!t || e.pointerId !== t.id) return;
+        if (!t.active) {
+          const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y);
+          if (dx < 6 || dx < dy) return;
+          t.active = true;
+          try { host.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        setTo(e.clientX);
+      });
+      const end = e => {
+        if (!t || e.pointerId !== t.id) return;
+        const tap = !t.active && e.type === 'pointerup' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10;
+        const dragged = t.active; t = null;
+        if (tap) setTo(e.clientX);
+        if (tap || dragged) input.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      host.addEventListener('pointerup', end);
+      host.addEventListener('pointercancel', end);
     });
 
-    function drawQR() {
-      if (!window.qrcode) return;
-      const u = new URL('https://vanguardwheelco.com/pdxvert/'); u.searchParams.set('wheel', wheel.id);
-      const qr = qrcode(0, 'M'); qr.addData(u.toString()); qr.make();
-      $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    }
-    window.addEventListener('load', drawQR);
+    $('reset').addEventListener('click', () => { if (state.photo) startTapping(); });
 
-    $('hint').textContent = matchMedia('(pointer: coarse)').matches ? 'Drag to spin · Pinch to zoom' : 'Drag to spin · Scroll to zoom';
-    if (wheel !== WHEELS[0]) { viewer.poster = FACE + wheel.model + '-face.webp'; viewer.src = MODELS + wheel.model + '.glb'; viewer.alt = '3D model of the ' + wheel.id + ' forged wheel'; }
-    showWheel(wheel, true);
-    customElements.whenDefined('model-viewer').then(() => setTimeout(checkAR, 300));
+    /* ---------- Undo: one step back ---------- */
+    // A step is whatever happens until things go still: a whole drag, slider move or pinch, a tap of - or +,
+    // a wheel or colour change, Swap, the link switch, or tapping the wheels again. Only the last step is kept:
+    // Undo puts it back, then greys out until something changes again. A new photo starts fresh.
+    const undoBtn = $('undo'), held = new Set();
+    var settled = null, undoTo = null, settleTimer = 0;   // var: draw() can run before this line during start-up
+    const snapshot = () => JSON.stringify({ wheel: state.wheel, wheels: state.wheels, link: state.link, colors: state.colors, lens: state.lens });
+    function changed() { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 450); }
+    function settle(now) {
+      if (!state.photo) return;
+      if (!now && (held.size || state.placing !== null || state.fitting)) { changed(); return; }   // still mid-gesture or placing
+      clearTimeout(settleTimer);
+      const cur = snapshot();
+      if (settled === null) settled = cur;
+      else if (cur !== settled) { undoTo = settled; settled = cur; }
+      undoBtn.disabled = !undoTo;
+    }
+    function forgetUndo() { clearTimeout(settleTimer); settled = undoTo = null; undoBtn.disabled = true; }
+    document.addEventListener('pointerdown', e => { if (e.isPrimary) held.clear(); held.add(e.pointerId); }, true);
+    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { held.delete(e.pointerId); changed(); }, true));
+    window.addEventListener('blur', () => { held.clear(); changed(); });
+    ['change', 'keyup'].forEach(t => document.addEventListener(t, changed, true));
+    undoBtn.addEventListener('click', () => {
+      if (!undoTo) return;
+      const s = JSON.parse(undoTo);
+      state.wheel = s.wheel; state.wheels = s.wheels; state.link = s.link; state.colors = s.colors; state.lens = s.lens;
+      settled = undoTo; undoTo = null; undoBtn.disabled = true;
+      $('link').checked = s.link;
+      grid.querySelectorAll('.wheel-opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.id === s.wheel));
+      updateSummary(); update3dUI(); updateColorUI();
+      setActive(Math.min(state.active, state.wheels.length - 1));
+    });
+    // front and rear the wrong way round (e.g. after "place them for me")
+    $('swapFR').addEventListener('click', () => { state.wheels.reverse(); setActive(1 - state.active); });
+    $('shapeReset').addEventListener('click', () => {
+      [state.wheels[state.active], state.link ? state.wheels[1 - state.active] : null].forEach(w => { if (w) { w.skew = 0; w.stretch = 100; } });
+      syncControls(); draw();
+    });
+    // Skew / width: a free-transform style tweak applied to the whole wheel, like Photoshop's Edit > Transform > Skew
+    function shapeTransform(w) {
+      const st = (w.stretch || 100) / 100, sk = Math.tan((w.skew || 0) * Math.PI / 180);
+      ctx.transform(st, 0, sk, 1, 0, 0);
+    }
+    function syncControls() {
+      const w = state.wheels[state.active];
+      ctl.size.value = Math.round((w.size / baseOf(w) - 1) * 200) / 2; ctl.angle.value = w.angle; ctl.skew.value = w.skew || 0; ctl.stretch.value = w.stretch || 100;
+      syncOutputs();
+    }
+    function syncOutputs() {
+      const w = state.wheels[state.active];
+      const rel = Math.round((w.size / placedOf(w) - 1) * 200) / 2;
+      $('sizeOut').textContent = rel === 0 ? 'As placed' : (rel > 0 ? '+' : '−') + Math.abs(rel) + '%';
+      $('angleOut').textContent = w.angle === 0 ? 'Straight on' : Math.abs(w.angle) + '° ' + (w.angle < 0 ? 'left' : 'right');
+      $('skewOut').textContent = (w.skew || 0) === 0 ? 'None' : Math.abs(w.skew) + '° ' + (w.skew < 0 ? 'left' : 'right');
+      $('stretchOut').textContent = (w.stretch || 100) + '%';
+    }
+    syncControls();
+
+    /* ---------- Pre-rendered wheels ----------
+       Wheels with `frames` use pictures rendered from the 3D model (no 3D file on the site).
+       File names: t{height}_a{angle}_s{spin}.webp  e.g. t-5_a-27_s24.webp
+       height: camera above (-) or below (+) the hub; angle: -60..60 in 3° steps; spin: spoke position. */
+    const FR = { angles: [], spins: [0, 24, 48], period: 72 };
+    // Two camera set-ups the pictures were rendered with. D = camera distance and F = half the picture's size,
+    // both in wheel radii. 'close' mimics a phone held near the wheel (wide-angle perspective).
+    const LENS = {
+      far:   { D: 7.97, F: 1.12, tilts: [-5, 0, 5], dir: '/' },
+      close: { D: 3.0,  F: 1.35, tilts: [0],        dir: '-close/' }
+    };
+    for (let a = -60; a <= 60; a += 3) FR.angles.push(a);
+    // Wheel pictures already requested, most recently used last. Bounded: decoded pictures take ~1 MB each,
+    // and browsing every wheel at every angle would otherwise run a phone out of memory.
+    const frameCache = new Map(), FRAME_CACHE_MAX = 200;
+    function nearest(list, v) { return list.reduce((b, q) => Math.abs(q - v) < Math.abs(b - v) ? q : b, list[0]); }
+    function snapSpin(v) {
+      const m = ((v % FR.period) + FR.period) % FR.period;
+      return [...FR.spins, FR.period].reduce((b, q) => Math.abs(q - m) < Math.abs(b - m) ? q : b) % FR.period;
+    }
+    function frameKey(w, def) {
+      const L = LENS[state.lens];
+      return { a: nearest(FR.angles, w.angle), t: nearest(L.tilts, w.tilt), s: snapSpin(w.spin), base: def.frames + L.dir };
+    }
+    function frameUrl(k) { return k.base + 't' + k.t + '_a' + k.a + '_s' + k.s + '.webp'; }
+    function loadFrame(url) {
+      let im = frameCache.get(url);
+      if (im) { frameCache.delete(url); frameCache.set(url, im); return im; }
+      im = new Image(); im.decoding = 'async'; im.onload = () => draw(); im.src = url; frameCache.set(url, im);
+      if (frameCache.size > FRAME_CACHE_MAX) frameCache.delete(frameCache.keys().next().value);
+      return im;
+    }
+    // The exact picture if it has loaded; otherwise the closest one already loaded (so dragging never flickers).
+    // A wheel's colour masks for a picture: loads them, and says whether they have all arrived.
+    function masksIn(k, def, load) {
+      return (def.tints || []).every(t => { const u = maskUrl(k, t), m = load ? loadFrame(u) : frameCache.get(u); return m && m.complete && m.naturalWidth; });
+    }
+    function getFrame(w, def) {
+      const k = frameKey(w, def), url = frameUrl(k), im = loadFrame(url);
+      const ready = masksIn(k, def, true);
+      // warm up the neighbouring angles so slider moves feel instant
+      [-3, 3].forEach(da => { const a = k.a + da; if (a >= -60 && a <= 60) { const kk = { ...k, a }; loadFrame(frameUrl(kk)); masksIn(kk, def, true); } });
+      if (im.complete && im.naturalWidth && ready) return { im, k };
+      let best = null, bestD = Infinity;
+      frameCache.forEach((c, u) => {
+        if (!u.startsWith(k.base) || !c.complete || !c.naturalWidth) return;
+        const m = u.match(/t(-?\d+)_a(-?\d+)_s(\d+)/); if (!m) return;
+        const kk = { a: +m[2], t: +m[1], s: +m[3], base: k.base };
+        if (!masksIn(kk, def, false)) return;
+        const d = Math.abs(m[2] - k.a) + Math.abs(m[1] - k.t) * 2 + (+m[3] === k.s ? 0 : 50);
+        if (d < bestD) { bestD = d; best = { im: c, k: kk }; }
+      });
+      return best;
+    }
+    // Outline of the wheel's outer lip as the camera sees it (same maths as the renders), in units of r.
+    function lipOutline(aDeg, tDeg, L) {
+      const a = aDeg * Math.PI / 180, t = tDeg * Math.PI / 180, pts = [];
+      for (let i = 0; i < 64; i++) {
+        const th = i / 64 * Math.PI * 2, x = Math.cos(th), y0 = Math.sin(th);
+        const y = y0 * Math.cos(t), z1 = y0 * Math.sin(t);           // tilt about the horizontal axis
+        const X = x * Math.cos(a) + z1 * Math.sin(a), Z = -x * Math.sin(a) + z1 * Math.cos(a);  // turn about the vertical axis
+        const k = L.D / (L.D - Z);
+        pts.push([X * k, -y * k]);
+      }
+      return pts;
+    }
+    // Box around an outline: used to line the wheel's visible outline up with the tyre opening.
+    function outlineBox(pts) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+      return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+    }
+    function tracePath(pts, scale) {
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0] * scale, p[1] * scale) : ctx.moveTo(p[0] * scale, p[1] * scale));
+      ctx.closePath();
+    }
+    function update3dUI() {
+      const def = WHEELS.find(x => x.id === state.wheel), pre = !!def.frames;
+      state.wheels.forEach(w => { if (pre) { w.spin = snapSpin(w.spin); } });
+      grid.querySelectorAll('.wheel-opt').forEach(b => { const bd = b.querySelector('.badge3d'); if (bd) bd.hidden = false; });
+      if (pre) state.wheels.forEach(w => loadFrame(frameUrl(frameKey(w, def))));
+      syncControls();
+    }
+
+    /* ---------- Drawing ---------- */
+    /* ---------- Lighting detector ----------
+       Reads the photo around each wheel and tones the wheel to match: dimmer in shade, indoors or at night,
+       and a slight colour cast under warm or cool light. Works from a small copy of the photo. */
+    let lightSrc = null;
+    function prepareLight(photo) {
+      const k = Math.min(1, 360 / Math.max(photo.width, photo.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(photo.width * k)); c.height = Math.max(1, Math.round(photo.height * k));
+      const x = c.getContext('2d'); x.drawImage(photo, 0, 0, c.width, c.height);
+      lightSrc = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data, cache: new Map() };
+      c.width = c.height = 0;
+      lightSrc.global = regionLight(0, 0, 1, 1, null);
+    }
+    // Brightness of a region's highlights (95th-percentile luminance) and the average colour of its bright parts.
+    // Region in fractions of the photo; `hole` (pixels) leaves out the wheel itself.
+    function regionLight(x0, y0, x1, y1, hole) {
+      const S = lightSrc, d = S.d, hist = new Uint32Array(256);
+      const X0 = Math.max(0, Math.floor(x0 * S.w)), X1 = Math.min(S.w, Math.ceil(x1 * S.w)), Y0 = Math.max(0, Math.floor(y0 * S.h)), Y1 = Math.min(S.h, Math.ceil(y1 * S.h));
+      const out = (x, y) => !hole || (x - hole.x) ** 2 + (y - hole.y) ** 2 > hole.r * hole.r;
+      let n = 0;
+      for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+        if (!out(x, y)) continue;
+        const i = (y * S.w + x) * 4; hist[(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) | 0]++; n++;
+      }
+      if (n < 40) return null;
+      const pct = q => { let a = 0; for (let v = 0; v < 256; v++) { a += hist[v]; if (a >= q * n) return v; } return 255; };
+      const p60 = pct(0.6), p95 = pct(0.95), p98 = pct(0.98), p995 = pct(0.995);
+      let r = 0, g = 0, b = 0, m = 0;
+      for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
+        if (!out(x, y)) continue;
+        const i = (y * S.w + x) * 4, L = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) | 0;
+        if (L >= p60 && L <= p98) { r += d[i]; g += d[i + 1]; b += d[i + 2]; m++; }
+      }
+      return m ? { L: p95, top: p995, r: r / m, g: g / m, b: b / m } : { L: p95, top: p995, r: 1, g: 1, b: 1 };
+    }
+    function lightFor(w) {
+      if (!lightSrc || !lightSrc.global) return null;
+      // light changes slowly across a photo: work on a coarse grid so small drags reuse the result
+      const qx = Math.round(w.x * 100) / 100, qy = Math.round(w.y * 100) / 100, qs = Math.round(w.size * 2) / 2;
+      const key = qx + ',' + qy + ',' + qs;
+      let v = lightSrc.cache.get(key); if (v) return v;
+      const S = lightSrc, rx = qs / 200, ry = rx * S.w / S.h;     // wheel radius as fractions of width / height
+      const loc = regionLight(qx - rx * 1.9, qy - ry * 1.4, qx + rx * 1.9, qy + ry * 1.4, { x: qx * S.w, y: qy * S.h, r: rx * S.w }) || S.global, G = S.global;
+      // Exposure from the photo's brightest highlights (sky, reflections): a white wheel shouldn't outshine them.
+      // Then a mild extra dimming when the wheel's surroundings are darker than the photo overall (shade, under the arch).
+      const expo = Math.pow(Math.min(245, G.top) / 235, 0.9);
+      const shadeRatio = Math.max(0.6, Math.min(1, loc.L / Math.max(1, G.L)));
+      const b = Math.max(0.6, Math.min(1.03, expo * (1 - 0.3 * (1 - shadeRatio))));
+      const cr = 0.6 * loc.r + 0.4 * G.r, cg = 0.6 * loc.g + 0.4 * G.g, cb = 0.6 * loc.b + 0.4 * G.b, mx = Math.max(cr, cg, cb, 1);
+      const tint = c => Math.max(0.92, 1 - 0.35 * (1 - c / mx));
+      v = { b, r: tint(cr), g: tint(cg), bl: tint(cb) };
+      if (S.cache.size > 500) S.cache.clear();
+      S.cache.set(key, v);
+      return v;
+    }
+    // Tone a wheel picture for the photo's light (canvas compositing; Safari ignores ctx.filter).
+    // Worked at the picture's own resolution (the final draw scales it), and kept per wheel until the
+    // picture or the light changes, so dragging doesn't redo it every frame.
+    const litSlots = [];
+    function lit(src, px, L, slot) {
+      if (!L) return src;
+      const sw = src.naturalWidth || src.width || 480, n = Math.max(32, Math.min(sw, Math.round(px)));
+      const q = v => Math.round(v * 200) / 200, b = q(L.b), lr = q(L.r), lg = q(L.g), lb = q(L.bl);
+      const key = n + '|' + b + '|' + lr + '|' + lg + '|' + lb;
+      let e = litSlots[slot];
+      if (!e) { const cv = document.createElement('canvas'); e = litSlots[slot] = { cv, c: cv.getContext('2d'), src: null, key: '' }; }
+      if (e.src === src && e.key === key) return e.cv;
+      const c = e.c, m = Math.min(1, b);
+      if (e.cv.width !== n || e.cv.height !== n) { e.cv.width = n; e.cv.height = n; }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      c.clearRect(0, 0, n, n);
+      c.drawImage(src, 0, 0, n, n);
+      c.globalCompositeOperation = 'multiply';
+      c.fillStyle = 'rgb(' + Math.round(255 * m * lr) + ',' + Math.round(255 * m * lg) + ',' + Math.round(255 * m * lb) + ')';
+      c.fillRect(0, 0, n, n);
+      c.globalCompositeOperation = 'destination-in';          // keep the wheel's own outline
+      c.drawImage(src, 0, 0, n, n);
+      if (b > 1) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = b - 1; c.drawImage(src, 0, 0, n, n); }
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      e.src = src; e.key = key;
+      return e.cv;
+    }
+    // Redraws are batched to one per screen refresh (dragging fires many events per frame).
+    let drawQueued = 0;
+    function draw(forExport) {
+      if (forExport === true) { render(true); return; }
+      changed();
+      if (!drawQueued) drawQueued = requestAnimationFrame(() => { drawQueued = 0; render(false); });
+    }
+    function render(forExport) {
+      if (!state.photo) return;
+      const W = canvas.width, H = canvas.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(state.photo, 0, 0);
+      const img = wheelImgs[state.wheel];
+      const list = state.placing !== null ? state.tapped : state.wheels;
+      list.forEach((w, i) => {
+        if (w.off) return;                 // single-wheel photo
+        const d = w.size / 100 * W, r = d / 2, sx = Math.max(0.3, Math.cos(w.angle * Math.PI / 180));
+        const wheelDef = WHEELS.find(x => x.id === state.wheel);
+        const pre = wheelDef.frames ? getFrame(w, wheelDef) : null;
+        const use3d = !!pre;
+        const L = LENS[state.lens];
+        let outline = null, fit = null;
+        if (use3d) {
+          // centre the visible outline (not the hub) on the wheel position, and make its height the wheel size
+          const raw = lipOutline(pre.k.a, pre.k.t, L), b = outlineBox(raw), sc = 2 / b.h;
+          outline = raw.map(p => [(p[0] - b.cx) * sc, (p[1] - b.cy) * sc]);
+          fit = { sc, dx: -b.cx * sc, dy: -b.cy * sc };
+        }
+        ctx.save();
+        ctx.translate(w.x * W, w.y * H);
+        shapeTransform(w);
+        ctx.save();
+        if (!use3d) ctx.scale(sx, 1);
+        // dark barrel behind the face so the original wheel doesn't show through the spokes
+        if (state.shade > 0 && use3d) {
+          ctx.fillStyle = 'rgba(12,12,14,' + (state.shade / 100) + ')';
+          tracePath(outline, r * 0.985); ctx.fill();
+        } else if (state.shade > 0) {
+          const g = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
+          g.addColorStop(0, 'rgba(18,18,20,' + (state.shade / 100) + ')');
+          g.addColorStop(0.92, 'rgba(10,10,12,' + (state.shade / 100) + ')');
+          g.addColorStop(1, 'rgba(10,10,12,' + (state.shade / 100 * 0.6) + ')');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.985, 0, Math.PI * 2); ctx.fill();
+        }
+        if (!use3d && img && img.complete && img.naturalWidth) {
+          ctx.rotate(w.spin * Math.PI / 180);
+          ctx.drawImage(lit(img, d, lightFor(w), i), -r, -r, d, d);
+        }
+        ctx.restore();
+        if (use3d) {
+          // Picture rendered from the 3D model at the nearest angle / height / spoke position.
+          // The tyre and arch hide the barrel behind the lip, so clip to the lip's outline.
+          const size = d * L.F * fit.sc;
+          ctx.save();
+          tracePath(outline, r * 1.012);
+          ctx.clip();
+          ctx.drawImage(lit(tinted(pre, wheelDef), size, lightFor(w), i), fit.dx * r - size / 2, fit.dy * r - size / 2, size, size);
+          ctx.restore();
+        }
+        ctx.restore();
+        // Selection marks (on screen only): four corner marks out past the tyre, so they never cover
+        // the wheel's edge. Hidden altogether while the customer is adjusting.
+        if (!forExport && !state.adjusting) {
+          ctx.save();
+          ctx.translate(w.x * W, w.y * H);
+          shapeTransform(w);
+          const lw = Math.max(2, W / 500);
+          ctx.strokeStyle = i === state.active ? '#e8631a' : 'rgba(240,232,208,0.5)';
+          ctx.lineWidth = lw; ctx.lineCap = 'square';
+          const b = outline ? outlineBox(outline) : { cx: 0, cy: 0, w: 2 * sx, h: 2 };
+          const hx = b.w * r / 2 + r * 0.3, hy = b.h * r / 2 + r * 0.3, k = r * 0.2;
+          ctx.beginPath();
+          [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([u, v]) => {
+            const cx = b.cx * r + u * hx, cy = b.cy * r + v * hy;
+            ctx.moveTo(cx, cy - v * k); ctx.lineTo(cx, cy); ctx.lineTo(cx - u * k, cy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      if (state.pendingTap && !forExport) {
+        const p = state.pendingTap, R = Math.max(10, W * 0.014);
+        ctx.save(); ctx.strokeStyle = '#e8631a'; ctx.lineWidth = Math.max(2, W / 450);
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, R * 0.25, 0, Math.PI * 2); ctx.fillStyle = '#e8631a'; ctx.fill(); ctx.restore();
+      }
+      if (forExport && forExport !== 'clean') watermark(W, H);   // 'clean': no badge (the Instagram band names the wheel)
+    }
+    function watermark(W, H) {
+      const pad = W * 0.018, fs = Math.max(14, W * 0.018);
+      ctx.save();
+      ctx.font = '900 ' + fs + 'px "Barlow Condensed", sans-serif';
+      const t1 = 'VANGUARD WHEEL CO.', t2 = state.wheel.toUpperCase();
+      ctx.font = '900 ' + fs + 'px "Barlow Condensed", sans-serif';
+      const w1 = ctx.measureText(t1).width;
+      ctx.font = '400 ' + fs * 0.7 + 'px "Courier Prime", monospace';
+      const w2 = ctx.measureText(t2).width;
+      const bw = Math.max(w1, w2) + pad * 2, bh = fs * 2.1 + pad;
+      ctx.fillStyle = 'rgba(38,48,64,0.88)';
+      ctx.fillRect(pad, H - bh - pad, bw, bh);
+      ctx.fillStyle = '#e8631a'; ctx.fillRect(pad, H - bh - pad, fs * 0.18, bh);
+      ctx.fillStyle = '#f0e8d0'; ctx.textBaseline = 'top';
+      ctx.font = '900 ' + fs + 'px "Barlow Condensed", sans-serif';
+      ctx.fillText(t1, pad * 2, H - bh - pad + pad * 0.6);
+      ctx.fillStyle = '#e8631a';
+      ctx.font = '400 ' + fs * 0.7 + 'px "Courier Prime", monospace';
+      ctx.fillText(t2, pad * 2, H - bh - pad + pad * 0.6 + fs * 1.15);
+      ctx.restore();
+    }
+
+    /* ---------- Dragging (mouse + touch, pinch to resize) ---------- */
+    const pointers = new Map();
+    let drag = null, pinch = null;
+    function toCanvas(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+    function hitTest(p) {
+      const W = canvas.width, H = canvas.height;
+      let best = -1, bestD = Infinity;
+      state.wheels.forEach((w, i) => {
+        if (w.off) return;
+        const dx = (p.x - w.x) * W / Math.max(0.3, Math.cos(w.angle * Math.PI / 180)), dy = (p.y - w.y) * H;
+        const dist = Math.hypot(dx, dy), r = w.size / 100 * W / 2;
+        if (dist < r * 1.15 && dist < bestD) { best = i; bestD = dist; }
+      });
+      return best;
+    }
+    let tapStart = null, lastPointer = 'mouse';
+    canvas.addEventListener('pointerdown', e => {
+      lastPointer = e.pointerType;
+      if (e.pointerType === 'mouse') {
+        if (e.button !== 0) return;
+        e.preventDefault(); canvas.focus({ preventScroll: true });   // no text selection while dragging
+      }
+      // tapping a wheel: it's placed on release, so a swipe that scrolls the page doesn't count as a tap
+      if (state.placing !== null) { if (e.isPrimary) tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, toCanvas(e));
+      if (pointers.size === 1) {
+        const p = toCanvas(e), i = hitTest(p);
+        if (i >= 0) {
+          setActive(i);
+          drag = { i, dx: p.x - state.wheels[i].x, dy: p.y - state.wheels[i].y }; adjust(true); draw();
+          canvas.classList.add('dragging');
+          $('hint').classList.remove('show');
+        }
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), s0: state.wheels[state.active].size }; adjust(true);
+        drag = null;
+      }
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, toCanvas(e));
+      if (pinch && pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const w = state.wheels[state.active], target = pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0;
+        resize(state.active, target / w.size);
+        syncControls(); draw();
+      } else if (drag) {
+        const p = toCanvas(e), w = state.wheels[drag.i];
+        w.x = Math.min(1, Math.max(0, p.x - drag.dx));
+        w.y = Math.min(1, Math.max(0, p.y - drag.dy));
+        draw();
+      }
+    });
+    function endPointer(e) {
+      if (tapStart && e.pointerId === tapStart.id) {
+        const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y); tapStart = null;
+        if (e.type === 'pointerup' && moved < 12 && state.placing !== null) placeTap(toCanvas(e));
+        return;
+      }
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (!pointers.size) { if (state.adjusting) adjust(); drag = null; canvas.classList.remove('dragging'); }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    // On a phone, a finger on a wheel moves it; anywhere else on the photo the page scrolls as usual.
+    canvas.addEventListener('touchstart', e => {
+      if (state.placing !== null) return;
+      if (drag || pinch) { e.preventDefault(); return; }
+      const t = e.touches[0], r = canvas.getBoundingClientRect();
+      if (hitTest({ x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height }) >= 0) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => { if (drag || pinch) e.preventDefault(); }, { passive: false });
+    // no "save image" menu from a long press (the saved picture should carry the watermark)
+    canvas.addEventListener('contextmenu', e => { if (lastPointer !== 'mouse') e.preventDefault(); });
+    // scroll wheel / trackpad to resize the wheel under the cursor
+    canvas.addEventListener('wheel', e => {
+      const i = hitTest(toCanvas(e)); if (i < 0) return;
+      e.preventDefault(); setActive(i);
+      resize(i, e.deltaY < 0 ? 1.02 : 1 / 1.02);
+      adjust(); syncControls(); draw();
+    }, { passive: false });
+    // arrow keys nudge the active wheel
+    canvas.tabIndex = 0;
+    canvas.addEventListener('keydown', e => {
+      const w = state.wheels[state.active], step = e.shiftKey ? 0.01 : 0.002;
+      const k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!k) return; e.preventDefault(); w.x = Math.min(1, Math.max(0, w.x + k[0])); w.y = Math.min(1, Math.max(0, w.y + k[1])); adjust(); draw();
+    });
+
+    /* ---------- Summary, quote, download ---------- */
+    function updateSummary() {
+      const w = WHEELS.find(x => x.id === state.wheel);
+      $('sum1').textContent = w.id;
+      // the PDXVERT isn't on the quote form's wheel list: it comes in as Studio Custom with a note and its finish
+      const ls = looks(w), q = { wheel: w.quoteAs || w.id, src: 'pdxvert' };
+      if (ls.length) q.finish = ls.map(l => l.c.name + ' ' + l.t.short).join(', '); else if (w.finish) q.finish = w.finish;
+      $('sum2').textContent = ls.map(l => l.c.name + ' ' + l.t.short + '  ·  ').join('') + (w.price ? 'From ' + w.price + ' / wheel' : w.look);
+      $('quote').href = '/quote/?' + new URLSearchParams(q).toString();
+      const link = shareLink();
+      $('shareFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
+    }
+    // The finished picture, full size with the watermark. Made synchronously so a phone's share menu
+    // still counts as a response to the tap.
+    // Instagram picture: always 1080 x 1080, a shape Instagram's feed takes as it is. The whole photo sits on top
+    // with nothing cut off, and a navy band below names the wheel. The text stays inside the middle 810 px,
+    // which is the part Instagram's 3:4 profile grid shows.
+    function spacedText(c, text, cx, y, gap) {
+      const chars = [...text], ws = chars.map(ch => c.measureText(ch).width);
+      let x = cx - (ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1)) / 2;
+      c.textAlign = 'left';
+      chars.forEach((ch, i) => { c.fillText(ch, x, y); x += ws[i] + gap; });
+      c.textAlign = 'center';
+    }
+    function igPicture() {
+      render('clean');
+      const S = 1080, out = document.createElement('canvas'); out.width = out.height = S;
+      const c = out.getContext('2d'), pw = canvas.width, ph = canvas.height;
+      const band = Math.round(Math.min(360, Math.max(230, S - S * ph / pw))), area = S - band;
+      c.fillStyle = '#1a2230'; c.fillRect(0, 0, S, S);
+      const k = Math.min(S / pw, area / ph), w = pw * k, h = ph * k;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(canvas, (S - w) / 2, area - h, w, h);          // sits on the band; any spare room goes above
+      draw();
+      c.fillStyle = '#e8631a'; c.fillRect(0, area, S, 6);
+      const mid = area + 3 + band / 2, title = state.wheel.toUpperCase();
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#e8631a'; c.font = '400 24px "Courier Prime", monospace';
+      spacedText(c, 'VANGUARD WHEEL CO.', S / 2, mid - 52, 10);
+      let fs = 84;
+      do { c.font = '800 ' + fs + 'px "Barlow Condensed", sans-serif'; } while (c.measureText(title).width > 760 && (fs -= 4) > 40);
+      c.fillStyle = '#f0e8d0'; c.fillText(title, S / 2, mid + 30);
+      c.fillStyle = 'rgba(240,232,208,0.7)'; c.font = '400 26px "Courier Prime", monospace';
+      c.fillText('@vanguardwheelco', S / 2, mid + 78);
+      return out;
+    }
+    if (document.fonts && document.fonts.load) {       // have the band's fonts ready before the first tap
+      document.fonts.load('800 84px "Barlow Condensed"').catch(() => {});
+      document.fonts.load('400 24px "Courier Prime"').catch(() => {});
+    }
+    function makePicture(kind) {
+      const ig = kind === 'ig', src = ig ? igPicture() : canvas;
+      if (!ig) render(true);
+      const name = 'vanguard-' + state.wheel.toLowerCase() + (ig ? '-instagram' : '') + '.jpg';
+      const data = atob(src.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(data.length);
+      for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+      if (!ig) draw();
+      const blob = new Blob([bytes], { type: 'image/jpeg' });
+      let file = null;
+      try { file = new File([blob], name, { type: 'image/jpeg' }); } catch (e) { /* older browsers */ }
+      return { blob, file, name };
+    }
+    function saveFile(pic) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pic.blob); a.download = pic.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    const canShareFile = pic => !!(pic.file && navigator.canShare && navigator.canShare({ files: [pic.file] }));
+    $('download').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture();
+      if (window.gtag) gtag('event', 'configurator_download', { wheel: state.wheel });
+      const phone = window.matchMedia('(pointer: coarse)').matches;
+      if (phone && canShareFile(pic)) {
+        navigator.share({ files: [pic.file] }).catch(err => { if (err && err.name !== 'AbortError') saveFile(pic); });
+      } else saveFile(pic);
+    });
+
+    /* ---------- Share your build ---------- */
+    // Share Picture sends the picture alone: iPhone Safari drops the picture if text goes with it, so the
+    // caption has its own Copy button. Facebook can only take a link, so it shares the configurator with the
+    // chosen wheel already picked. Instagram can't take anything from a website, so its button copies the
+    // caption and opens the share menu with the picture (on a computer: saves it and opens Instagram).
+    function shareLink() { return 'https://vanguardwheelco.com/pdxvert/'; }
+    function shareLine() {
+      const w = WHEELS.find(x => x.id === state.wheel), ls = looks(w);
+      const metal = ls.find(l => l.t.key === 'metal'), rest = ls.filter(l => l !== metal);
+      let look = metal ? ' in ' + metal.c.name : '';
+      if (rest.length) look += ' with ' + rest.map(l => (l.t.key === 'center' ? 'a ' : '') + l.c.name + ' ' + l.t.short).join(' and ');
+      return 'Vanguard Wheel Co. ' + w.id + look + ' on my car. See them on yours:';
+    }
+    const caption = () => shareLine() + ' vanguardwheelco.com/pdxvert\n@vanguardwheelco #vanguardwheelco #forgedwheels';
+    let statusTimer = 0;
+    function shareStatus(msg) {
+      $('shareStatus').textContent = msg;
+      clearTimeout(statusTimer); statusTimer = setTimeout(() => { $('shareStatus').textContent = ''; }, 7000);
+    }
+    function copyText(text) {
+      const oldWay = () => new Promise((resolve, reject) => {         // older browsers, or when the newer way is refused
+        const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); } finally { t.remove(); }
+      });
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(oldWay);
+      return oldWay();
+    }
+    $('sharePic').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture();
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'picture', wheel: state.wheel });
+      const saved = () => { saveFile(pic); shareStatus('Picture saved. Post it on Instagram or Facebook and tag @vanguardwheelco.'); };
+      if (canShareFile(pic)) {
+        navigator.share({ files: [pic.file] })
+          .then(() => shareStatus('Shared. Tag @vanguardwheelco so we see it.'))
+          .catch(err => { if (err && err.name !== 'AbortError') saved(); });
+      } else saved();
+    });
+    $('copyCaption').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'caption', wheel: state.wheel });
+      copyText(caption()).then(() => shareStatus('Caption copied. Paste it into your post.'),
+                               () => shareStatus('Couldn\'t copy. Tag @vanguardwheelco in your post.'));
+    });
+    $('copyLink').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'link', wheel: state.wheel });
+      copyText(shareLink()).then(() => shareStatus('Link copied.'), () => shareStatus('Couldn\'t copy the link.'));
+    });
+    $('shareFb').addEventListener('click', () => {
+      if (window.gtag) gtag('event', 'configurator_share', { method: 'facebook', wheel: state.wheel });
+    });
+    // iPhone Safari lets one tap do only so much: if copying the caption used up the tap, the share menu is
+    // refused, so the button asks for a second tap, which opens the share menu on its own.
+    let igSecondTap = false;
+    function igReset() { igSecondTap = false; $('shareIg').textContent = 'Instagram'; }
+    $('shareIg').addEventListener('click', () => {
+      if (!state.photo) return;
+      const pic = makePicture('ig'), second = igSecondTap;
+      if (window.gtag && !second) gtag('event', 'configurator_share', { method: 'instagram', wheel: state.wheel });
+      igReset();
+      // say what's happening straight away (the share menu covers the page); correct it if the copy fails
+      let copyOk = true;
+      const say = (withCaption, without) => shareStatus(copyOk ? withCaption : without);
+      const copying = second ? Promise.resolve() : copyText(caption());
+      copying.catch(() => { copyOk = false; });
+      if (canShareFile(pic)) {
+        const msg = () => say(second ? 'Choose Instagram, then paste the caption into your post.' : 'Caption copied. Choose Instagram, then paste it into your post.',
+                              'Choose Instagram and tag @vanguardwheelco. Copy Caption gives you a ready-made caption.');
+        msg(); copying.catch(msg);
+        navigator.share({ files: [pic.file] }).catch(err => {
+          if (err && err.name === 'AbortError') return;
+          if (err && err.name === 'NotAllowedError' && !second) {
+            igSecondTap = true; $('shareIg').textContent = 'Tap Again';
+            const m = () => say('Caption copied. Tap the button again, then choose Instagram.', 'Tap the button again, then choose Instagram.');
+            m(); copying.catch(m);
+          } else {
+            saveFile(pic);
+            const m = () => say('Picture saved and caption copied. Post it on Instagram and paste the caption.', 'Picture saved. Post it on Instagram and tag @vanguardwheelco.');
+            m(); copying.catch(m);
+          }
+        });
+      } else {
+        saveFile(pic);
+        window.open('https://www.instagram.com/', '_blank', 'noopener');
+        const m = () => say('Picture saved and caption copied. On Instagram, click Create, choose the picture and paste the caption.',
+                            'Picture saved. On Instagram, click Create and choose the picture. Copy Caption gives you a ready-made caption.');
+        m(); copying.catch(m);
+      }
+    });
+    $('quote').addEventListener('click', () => { if (window.gtag) gtag('event', 'configurator_quote', { wheel: state.wheel }); });
+
+    // Optional deep link: /pdxvert/?wheel=PDXVERT
+    const pre = new URLSearchParams(location.search).get('wheel');
+    const match = pre && WHEELS.find(w => w.id.toLowerCase() === pre.toLowerCase());
+    if (match) grid.querySelector('[data-id="' + match.id + '"]').click();
+    update3dUI();
+    updateColorUI();
+    updateSummary();
+    window.addEventListener('resize', () => draw());
   })();
   </script>
 </body>

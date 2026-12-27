@@ -314,7 +314,7 @@
     });
     // a note saying where the visitor came from; the configurator and the 3D pages also pass the finish picked there
     const fromNote = { 'configurator': 'Came from the online wheel configurator. ', '3d-view': 'Came from the 3D View page. ',
-                       'pdxvert': 'Asking about the PDXVERT (from its 3D page). ' }[params.get('src')];
+                       'pdxvert': 'Asking about the PDXVERT (from its configurator page). ' }[params.get('src')];
     if (fromNote) {
       const notes = document.getElementById('notes');
       const finish = (params.get('finish') || '').slice(0, 80);   // e.g. "Black inserts, Silver metal" or "Red center" (older links: "Center color: Red")
